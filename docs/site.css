@@ -125,6 +125,7 @@ details b{color:var(--text)}
 .text h2{margin:34px 0 4px;font-size:19px}
 .text .small{margin-top:34px}
 .log{text-align:center}
+.log section+section{margin-top:56px}
 .log ul{margin-top:18px;padding:0;list-style:none}
 
 /* The invoice is a sheet of paper that is typed on. */
