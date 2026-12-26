@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice for Spectra</title>
+<meta name="description" content="Make an invoice for your free copy of Spectra, with your name or company on it, and print it or save it as a PDF. Nothing is sent or stored.">
+<meta property="og:title" content="Invoice for Spectra">
+<meta property="og:description" content="Make an invoice for your free copy of Spectra, with your name or company on it, and print it or save it as a PDF. Nothing is sent or stored.">
+<meta property="og:url" content="https://spectrameter.github.io/invoice/">
+<meta property="og:image" content="https://spectrameter.github.io/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="canonical" href="https://spectrameter.github.io/invoice/">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="invoice">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <a class="name" href="../"><img src="../icon.png" alt="" width="26" height="26">Spectra</a>
+ <a class="more" href="../manual/">Manual</a>
+ <a class="get small" href="../download/?go">Download</a>
+</header>
+<main id="main">
+<div class="desk-top"><section class="top"><h1>Invoice</h1><p class="lead">Fill it in below. Nothing is sent or stored.</p>
+ <button id="print" class="get" type="button">Print or save as PDF</button></section>
+<article id="sheet" class="sheet">
+ <div class="sheet-head"><h2>Invoice</h2><img src="../icon.png" alt="" width="44" height="44"></div>
+ <dl class="facts"><dt>Invoice number</dt><dd id="number"></dd><dt>Date of issue</dt><dd id="date"></dd></dl>
+ <div class="parties">
+  <div><h3>From</h3><p>Spectra</p><p>spectrameter.github.io</p></div>
+  <div><h3 id="to">Bill to</h3>
+   <p id="name" class="type" contenteditable="plaintext-only" role="textbox" aria-label="Name or company" data-hint="Name or company"></p>
+   <p id="address" class="type" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Address" data-hint="Address"></p>
+   <p id="tax" class="type" contenteditable="plaintext-only" role="textbox" aria-label="Tax ID or reference" data-hint="Tax ID or reference, if you need it"></p></div>
+ </div>
+ <p class="due">$0.00, no payment due</p>
+ <table>
+  <thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
+  <tbody><tr><td>Spectra 1.72 for Mac<br><span>Free license, personal and commercial use</span></td><td>1</td><td>$0.00</td><td>$0.00</td></tr></tbody>
+  <tfoot><tr><th scope="row" colspan="3">Total</th><td>$0.00</td></tr><tr class="last"><th scope="row" colspan="3">Amount due</th><td>$0.00</td></tr></tfoot>
+ </table>
+ <p class="note">Free download. No payment was taken and no tax was charged. This is not a tax invoice.</p>
+</article></div>
+<script src="../invoice.js"></script>
+</main>
+<footer>
+ <a href="../changelog/">What’s new</a><a href="https://github.com/spectrameter/spectrameter.github.io/issues">Support</a><a href="../invoice/">Invoice</a><a href="../license/">License</a><a href="../privacy/">Privacy</a>
+ <p>© 2026 Spectra</p>
+</footer>
+</body>
+</html>

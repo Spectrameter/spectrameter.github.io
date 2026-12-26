@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spectra manual</title>
+<meta name="description" content="How to install Spectra, choose what it listens to, pin the bar, arrange the window, read each of the thirteen meters and listen to one part of the sound.">
+<meta property="og:title" content="Spectra manual">
+<meta property="og:description" content="How to install Spectra, choose what it listens to, pin the bar, arrange the window, read each of the thirteen meters and listen to one part of the sound.">
+<meta property="og:url" content="https://spectrameter.github.io/manual/">
+<meta property="og:image" content="https://spectrameter.github.io/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="canonical" href="https://spectrameter.github.io/manual/">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="manual">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <a class="name" href="../"><img src="../icon.png" alt="" width="26" height="26">Spectra</a>
+ <a class="more" href="../manual/">Manual</a>
+ <a class="get small" href="../download/?go">Download</a>
+</header>
+<main id="main">
+<section class="top"><h1>Manual</h1></section>
+<details id="install"><summary>Install and update</summary>
+<p>The <a href="../download/">download page</a> shows how to install Spectra in three steps.</p>
+<p>To update, quit Spectra, download it again and replace the one in Applications. Your settings stay. If macOS blocks it, allow it once more.</p>
+<p>English or Korean: open <b>Settings</b> and choose under <b>Language</b>.</p>
+</details>
+
+<details id="input"><summary>Choose the input</summary>
+<p>Spectra is a standalone Mac app, not a VST or AU plug-in. It starts with everything your Mac plays. To change that, click the input name at the top of the window, or press <kbd>⌘I</kbd>.</p>
+<ul>
+<li><b>System Audio</b>: the whole Mac, except Spectra itself.</li>
+<li><b>Apps playing audio</b>: one app. It has to be playing to be listed.</li>
+<li><b>Open Audio File…</b>: Spectra plays the file and measures it.</li>
+</ul>
+<p>The pause button freezes the live picture, or pauses the file.</p>
+</details>
+
+<details id="bar"><summary>The bar</summary>
+<p>Click <b>Pin bar</b> or press <kbd>⌥⌘B</kbd>. The bar sits at the top of the screen, in every space except full-screen ones, until you press the keys again or quit.</p>
+<p>With the Accessibility permission, other windows move below the bar. When you unpin it, they go back, unless you moved them. Without the permission, the bar covers them.</p>
+<p>When Ableton Live is in front, the bar appears right above the Live window. If there is no room, this needs the same permission. To turn this off, open the <b>Monitor</b> menu and uncheck <b>Show Bar Automatically in Ableton Live</b>.</p>
+<p>Right-click the bar for its height, layout, skin and input.</p>
+</details>
+
+<details id="window"><summary>The window</summary>
+<ul>
+<li>To choose a layout, click the layout name at the top. A dimmed one needs a larger window or the tallest bar.</li>
+<li>To add or remove meters, click <b>Meters</b>.</li>
+<li>To move a meter, drag its heading onto another one.</li>
+<li>To resize, drag between two meters. Double-click there to reset the sizes and places.</li>
+<li>To enlarge the spectrum, double-click it. In most layouts, one click enlarges the imager, waveform, loudness or levels; in <b>Skin Default</b>, double-click the imager. <kbd>Esc</kbd> goes back.</li>
+</ul>
+</details>
+
+<details id="skins"><summary>Skins</summary>
+<p>Click <b>Skin</b> and pick one of 16. Your meters and layout stay. <b>Appearance</b> switches between light and dark, and <b>Colors</b> changes the accent colors.</p>
+<p>To give one meter another shape, click its gear and open <b>Shape</b>.</p>
+</details>
+
+<details id="meters"><summary>The meters</summary>
+<p>Each meter has a gear with its settings.</p>
+<table class="rows">
+<tr id="spectrum"><th scope="row">Spectrum</th><td>How loud each frequency is. Point at it to read the note and the frequency. A larger <b>FFT size</b> separates low notes better. In the large view, drag to zoom in and double-click the axis to go back.</td></tr>
+<tr id="imager"><th scope="row">Imager</th><td>Where the sound sits. Straight up is mono. Sound beyond the L and R marks may cancel in mono.</td></tr>
+<tr id="tonal-balance"><th scope="row">Tonal Balance</th><td>The line is your sound, the shaded area is <a href="#tone">the target</a>.</td></tr>
+<tr id="low-mid-high"><th scope="row">Low · Mid · High</th><td>The level below 250 Hz, from there to 4 kHz, and above, as RMS of the last 64 ms.</td></tr>
+<tr id="loudness"><th scope="row">Loudness</th><td><b>Integrated</b> is the whole measurement, <b>Short-term</b> the last 3 seconds, <b>Momentary</b> the last 400 ms. LRA is the loudness range. Press <kbd>⌘R</kbd> before a new song.</td></tr>
+<tr id="levels"><th scope="row">Levels</th><td>Left and right in dBFS. A mark holds the highest peak of the last second. dBTP is the latest true peak; in <b>Classic</b> and in the large view, the highest so far.</td></tr>
+<tr id="vu"><th scope="row">VU</th><td>A slower meter that takes about 300 ms to settle. 0 VU is −18 dBFS by default; you can set it from −20 to −8.</td></tr>
+<tr id="waveform"><th scope="row">Waveform</th><td>Left and right over the last 2 to 12 seconds.</td></tr>
+<tr id="spectrogram"><th scope="row">Spectrogram</th><td>Frequencies over the last 2 to 12 seconds.</td></tr>
+<tr id="oscilloscope"><th scope="row">Oscilloscope</th><td>The wave itself, 1 to 20 ms at a time.</td></tr>
+<tr id="lufs-history"><th scope="row">LUFS History</th><td>Loudness over the last 12 seconds.</td></tr>
+<tr id="correlation"><th scope="row">Correlation</th><td>+1 means left and right are the same, 0 unrelated, and −1 opposite, so they cancel in mono.</td></tr>
+<tr id="dynamics"><th scope="row">Dynamics</th><td>How far the true peak stands above the loudness, in dB. PSR covers the last 3 seconds, PLR the whole measurement.</td></tr>
+</table>
+</details>
+
+<details id="eq"><summary>Listen to one part</summary>
+<p>Click <b>LP</b>, <b>HP</b>, <b>BP</b> or <b>Notch</b> on the spectrum, or <b>EQ</b> when it is small. You now hear the filtered sound.</p>
+<ul>
+<li>Drag left or right for the frequency, up or down for the resonance.</li>
+<li>To make the filter move, click the gear of the spectrum, open <b>EQ</b> and use <b>LFO</b> or <b>Env</b>.</li>
+<li>To stop, click the same filter again, or press <kbd>Esc</kbd>.</li>
+</ul>
+<p>To hear one band, click the headphones button on the imager and choose it under <b>Listen</b>. Click the button again to stop.</p>
+<p>Every meter except Tonal Balance follows the filtered sound. Integrated loudness, range and maximum true peak start over with the filter, and continue from their earlier values when you stop.</p>
+</details>
+
+<details id="tone"><summary>Tonal balance</summary>
+<p>To make your own target, press <kbd>⌥⌘T</kbd>, play a song you like and click the bookmark. The average of the last 1, 3 or 10 seconds, set next to the bookmark, becomes <b>My Target</b> with a range of ±3 dB. Saving again replaces it.</p>
+<p>The ranges for 13 electronic genres were measured from 2,224 song previews in two public research collections, the <a href="https://github.com/GiantSteps">GiantSteps</a> key and tempo sets (<a href="https://archives.ismir.net/ismir2015/paper/000246.pdf">Knees and others, 2015</a>) and the <a href="https://doi.org/10.5281/zenodo.1101082">Beatport EDM Key Dataset</a> (Ángel Faraldo, 2017, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), and cover roughly the middle half of the songs. Most of the songs are from 2002 to 2014. Above 15 kHz the range is an estimate.</p>
+</details>
+
+<details id="shortcuts"><summary>Keyboard shortcuts</summary>
+<table class="rows">
+<tr><th scope="row"><kbd>⌘I</kbd></th><td>Choose the input</td></tr>
+<tr><th scope="row"><kbd>⌘O</kbd></th><td>Open an audio file</td></tr>
+<tr><th scope="row"><kbd>⌘R</kbd></th><td>Reset the measurements</td></tr>
+<tr><th scope="row"><kbd>⌘B</kbd></th><td>Turn the window into a bar and back</td></tr>
+<tr><th scope="row"><kbd>⌥⌘B</kbd></th><td>Pin or unpin the bar</td></tr>
+<tr><th scope="row"><kbd>⌥⌘T</kbd></th><td>Tonal Balance in its own window</td></tr>
+<tr><th scope="row"><kbd>⌘T</kbd></th><td>Keep the window on top, on or off</td></tr>
+<tr><th scope="row"><kbd>Space</kbd></th><td>Freeze the live picture, or pause and play a file</td></tr>
+<tr><th scope="row"><kbd>S</kbd></th><td>Next skin</td></tr>
+<tr><th scope="row"><kbd>I</kbd></th><td>Visualizer only, on or off</td></tr>
+<tr><th scope="row"><kbd>Esc</kbd></th><td>Stop the filter, close a panel or leave the large view</td></tr>
+</table>
+</details>
+
+<details id="trouble"><summary>Troubleshooting</summary>
+<p><b>Nothing moves.</b> Check that sound is playing. If the picture is frozen, press <kbd>Space</kbd>. Then press <kbd>⌘I</kbd> and check the input. In the same menu, <b>System Audio Permissions…</b> opens the right page of System Settings; turn Spectra on there.</p>
+<p><b>Open Anyway is not there.</b> The button disappears after about an hour. Open Spectra again, then look once more.</p>
+<p><b>The bar covers my windows.</b> Pin it with <kbd>⌥⌘B</kbd>, not <kbd>⌘B</kbd>. Then choose <b>Allow Window Management…</b> in the <b>Monitor</b> menu.</p>
+</details>
+
+<details id="remove"><summary>Remove Spectra</summary>
+<p>Unpin the bar, quit Spectra and drag it from Applications to the Trash.</p>
+<p>Your settings stay, in the preferences of <code>io.github.spectrameter.spectra</code>. You can remove the permissions in System Settings &gt; Privacy &amp; Security.</p>
+</details>
+
+<details id="specs"><summary>Tech specs</summary>
+<table class="rows">
+<tr><th scope="row">System</th><td>macOS 14.2 or later, tested on macOS 27 only</td></tr>
+<tr><th scope="row">Processors</th><td>Apple silicon and Intel, not yet tested on a real Intel Mac</td></tr>
+<tr><th scope="row">Inputs</th><td>The whole Mac, one app, or a file with 1 to 12 channels</td></tr>
+<tr><th scope="row">Sample rates</th><td>8 to 384&nbsp;kHz; Tonal Balance from 44.1&nbsp;kHz</td></tr>
+<tr><th scope="row">Loudness</th><td>BS.1770 and EBU Tech 3341/3342 methods, not independently certified</td></tr>
+<tr><th scope="row">True peak</th><td>BS.1770-5 Annex 2 filter, oversampled to 192&nbsp;kHz or more</td></tr>
+<tr><th scope="row">Spectrum</th><td>10&nbsp;Hz to half the sample rate, FFT 1,024 to 32,768</td></tr>
+</table>
+</details>
+<script>
+// An address such as manual/#tone opens that topic.
+const show=()=>{const e=document.getElementById(location.hash.slice(1)),d=e?.closest('details');if(d){d.open=true;e.scrollIntoView()}};
+show();addEventListener('hashchange',show);
+addEventListener('click',e=>{if(e.target.hash&&e.target.hash===location.hash)show()}); // a topic that was closed again
+addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+</script>
+</main>
+<footer>
+ <a href="../changelog/">What’s new</a><a href="https://github.com/spectrameter/spectrameter.github.io/issues">Support</a><a href="../invoice/">Invoice</a><a href="../license/">License</a><a href="../privacy/">Privacy</a>
+ <p>© 2026 Spectra</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="../native.js"></script><link rel="stylesheet" href="instrument.css"><link rel="stylesheet" href="archive.css"><link rel="stylesheet" href="live.css"><link rel="stylesheet" href="analyzer.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="controls.css"><link rel="stylesheet" href="responsive.css"><link rel="stylesheet" href="direct.css"><link rel="stylesheet" href="eq.css"><link rel="stylesheet" href="keys.css"></head>
+<body data-psych="no" data-skin="tide" data-scene="7"><img id="spectraBadge" hidden alt="" src="spectra-badge.png"><div id="unit" class="focus"><div id="analysisBar">
+ <span class="inputRate" title="Actual input sample rate"><i></i><output id="sourceRate">Waiting for input</output></span>
+ <label title="Resamples for FFT analysis only. Playback and original-signal measurements are preserved.">Analysis <select id="quickRate" aria-label="Analysis sample rate"></select></label>
+ <label>FFT <select id="quickFFT" aria-label="FFT size"></select></label>
+ <select id="quickWindow" aria-label="FFT Window function"></select>
+ <output id="fftInfo"></output>
+ <label>Response <select id="response" aria-label="Display response"></select></label>
+ <select id="refresh" aria-label="Refresh rate limit"></select>
+</div><main>
+<section id="art"><canvas id="artCanvas" aria-label="Visualizer"></canvas><button id="previewTag" hidden>Drop preview　×</button><div class="line">
+<button id="artLabel" class="name" data-menu="art">Visualizer</button>
+<div class="sceneTools"><button id="dropBtn" aria-label="Drop effect settings" title="Drop intensity · Press D to trigger"></button><button id="cueBtn" aria-label="Trigger or preview drop"></button><button id="prevArt" class="arrow" title="Previous scene" aria-label="Previous scene"></button><button id="curArt" aria-label="Select visualizer scene">Tide</button><button id="nextArt" class="arrow" title="Next scene" aria-label="Next scene"></button><button id="expandArt" class="expand" title="Expand visualizer"></button></div>
+</div></section>
+<section id="freq"><div class="line"><button class="name" data-menu="spec">Spectrum</button><div class="modes" id="modeSet"><button data-val="0" aria-pressed="true">Live</button><button data-val="1">Average</button><button data-val="2">Peak</button></div></div><div class="anTools specTools"><button id="specEdit" title="Frequency range · Analysis window · Display style">Detailed view</button><button id="colorBtn" title="Switch between intensity, frequency band, and skin colors"></button><button id="scaleBtn" title="Spectrum display settings"></button><button id="holdBtn" title="Maximum over the last 2 seconds as a dotted line">Peak hold</button><output id="peakFreq" title="Strongest bin in the current display"></output><button id="freqZoom" aria-label="Expand or collapse spectrum"></button></div><div id="specDesk">
+ <div class="specRow"><div id="rangeKeys"><button>Full</button><button>Low</button><button>Mid</button><button>High</button></div>
+ <form id="bounds"><label>Range <input id="lowerHz" type="text" inputmode="decimal" aria-label="Lower bound in Hz"></label> – <label><input id="upperHz" type="text" inputmode="decimal" aria-label="Upper bound in Hz"> Hz</label>
+ <label>Ticks <input id="tickHz" type="text" inputmode="decimal" placeholder="Auto" aria-label="Tick spacing in Hz"> Hz</label><button type="submit">Apply</button></form>
+ <select id="axisScale" aria-label="Frequency scale"><option value="0">Logarithmic</option><option value="1">Linear</option></select>
+ <button id="undoRange" disabled>Previous range</button></div>
+ <div class="specRow">
+ <select id="fftSize" aria-label="Analysis window size"></select><button id="maxFFT">Maximum precision</button>
+ <select id="specChannel" aria-label="Frequency channel"></select>
+ <select id="groupSize" aria-label="Octave spacing"></select>
+ <select id="floorDB" aria-label="Display floor"></select>
+ <output id="fftRead"></output></div>
+ <div class="specRow analysisOptions">
+  <label>Analysis sample rate <select id="analysisRate" aria-label="Precise analysis sample rate"></select></label>
+  <select id="fftWindow" aria-label="Precise FFT window function"></select>
+  <label>Response <select id="responseFull" aria-label="Response speed"></select></label>
+  <span id="nativeRate"></span></div>
+ <div id="specGuide"><span id="rangeHelp">Drag on the graph to zoom · Double-click to close</span><span id="traceLegend"></span></div>
+</div><div class="plot"><canvas id="sCanvas" aria-label="Frequency spectrum"></canvas><output id="spTip" hidden></output></div></section>
+<section id="space"><div class="line"><button class="name" data-menu="field">Imager</button><div class="picks" id="bands"><button data-val="0" title="Full band" aria-pressed="true">Full</button><button data-val="1" title="Below 60 Hz">Sub</button><button data-val="2" title="60–250 Hz">Low</button><button data-val="3" title="250 Hz–4 kHz">Mid</button><button data-val="4" title="4 kHz and above">High</button></div></div><div class="anTools fieldTools"><span id="scopeBtns"><button data-id="0">Polar Level</button><button data-id="2">Polar Sample</button><button data-id="1">Lissajous</button></span><button id="detector"></button><button id="spaceZoom" aria-label="Stereo field Expand or collapse"></button></div><div class="plot imager"><canvas id="fieldCanvas" aria-label="Stereo field"></canvas></div><div class="corr" title="L/R correlation in the selected band · 50 ms"><span>Correlation</span><canvas id="corFace" aria-hidden="true"></canvas><b id="corTxt"></b></div></section>
+<section id="vol"><div class="line"><button class="name" data-menu="levels">Levels</button></div><div class="peakBlock"><div class="pk"><span id="peakNum"></span><span class="unit">dBTP</span></div><span class="dim" id="peakLabel">True peak</span></div><div class="plot"><canvas id="levelsCanvas" aria-label="Left and right levels"></canvas></div><div id="lrSummary"></div></section>
+<section id="flow"><div class="line"><button class="name" data-menu="vis" id="visName">Waterfall</button><div class="meta"><button class="menuBtn" data-menu="span" id="spanName">4 s</button></div></div><div class="plot"><canvas id="flowCanvas" aria-label="Audio history"></canvas></div></section>
+<section id="loud"><div class="line"><button class="name" data-menu="loud">Loudness</button><div class="meta"><button id="targetLU" title="Loudness target" data-menu="target"></button><span id="primaryTag">Integrated</span></div></div><div class="valueRow"><div class="mainLU"><div class="readType"><div class="big" id="lu"></div><canvas aria-hidden="true" id="luFace"></canvas></div><span class="unit">LUFS</span></div></div><div class="plot mPlot"><canvas id="luPlot" aria-label="Momentary loudness history"></canvas></div><div class="nums"><div><span class="numcap" id="l1">Momentary</span><b id="v1"></b></div><div><span class="numcap" id="l2">Short-term</span><b id="v2"></b></div><div><span class="numcap">Range</span><b id="v3"></b></div></div></section>
+<div id="deck">
+ <div class="arrows" role="group" aria-label="Left/right: scene · Up/down: time span">
+  <button id="dPrev" title="Previous scene" aria-label="Previous scene">◀</button>
+  <button id="dNext" title="Next scene" aria-label="Next scene">▶</button>
+  <button id="dUp" title="Increase time span" aria-label="Increase time span">▲</button>
+  <button id="dDown" title="Decrease time span" aria-label="Decrease time span">▼</button>
+ </div>
+ <div class="selectKeys"><button id="dSelect" title="Choose visualizer">Select</button><button id="dStart" title="Expand visualizer">Zoom</button></div>
+ <div class="punch"><button id="dCue" aria-label="Trigger or preview drop" title="Drop color and intensity"><span>B</span>Color</button><button id="dDrop" aria-label="Trigger drop" title="Trigger drop · D"><span>A</span>Drop</button></div>
+ <div class="grill" aria-hidden="true"></div>
+</div>
+</main></div>
+<div id="studio" hidden>
+ <canvas id="studioPanel" aria-label="Spectra live analysis · Click a meter to expand · Right-click for settings"></canvas>
+ <button id="meterPage" hidden aria-label="Next page"></button>
+ <div id="studioControls">
+  <button id="eSpec" title="Analysis · Range · Display settings">Spectrum ⌄</button>
+  <select id="eRange" aria-label="Frequency range"><option>20 Hz – 20 kHz</option><option>20 – 250 Hz</option><option>250 Hz – 4 kHz</option><option>4 – 20 kHz</option><option disabled>Custom range</option></select>
+  <select id="eFFT" aria-label="Quick FFT size" title="Analysis window size · Live uses a short FFT"></select>
+  <button id="eAvg">Avg</button><button id="ePeak">Peak</button><span></span>
+  <select id="eMode" aria-label="Imager mode"><option>Polar Level</option><option>Polar Sample</option><option>Lissajous</option><option hidden disabled>3D</option></select>
+  <div id="eBands"><button>Full</button><button>Sub</button><button>Low</button><button>Mid</button><button>High</button></div>
+  <button id="eField" aria-label="Imager settings" title="Imager settings">•••</button><span></span>
+  
+  <button id="eDrop" title="Trigger drop · D">Drop</button><button id="eFX" aria-label="Drop intensity and color" title="Drop intensity and color">⌄</button>
+ </div>
+</div>
+<div id="settings" role="dialog" hidden></div>
+<script src="skins.js"></script><script src="plots.js"></script>
+<script src="liquid.js"></script>
+<script src="spectrum.js"></script><script src="live.js"></script><script src="original-art.js"></script><script src="drop-preview.js"></script><script src="analyzer.js"></script><script src="studio-art.js"></script><script src="looks.js"></script><script src="plain.js"></script><script src="shapes.js"></script><script src="cards.js"></script><script src="cells.js"></script><script src="look-basic.js"></script><script src="look-graphite.js"></script><script src="look-chrome.js"></script><script src="look-reel.js"></script><script src="look-deck.js"></script><script src="look-tide.js"></script><script src="look-ink.js"></script><script src="look-scroll.js"></script><script src="look-pixel.js"></script><script src="look-brick.js"></script><script src="look-cubism.js"></script><script src="look-glass.js"></script><script src="look-opal.js"></script><script src="look-aurora.js"></script><script src="look-kaleido.js"></script><script src="look-vortex.js"></script><script src="studio.js"></script><script src="monitor.js"></script><script src="meter-controls.js"></script><script src="arrange.js"></script><script src="../handover.js"></script></body></html>

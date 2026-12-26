@@ -1,0 +1,99 @@
+#analysisBar,#lrSummary,#targetLU,#unit .meterZoom{display:none}
+#specDesk .analysisOptions{color:var(--sub)}
+#specDesk .analysisOptions #nativeRate{margin-left:auto;font-size:11px}
+body.analyzer{
+ --pad:14px;background:var(--desk);
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums
+}
+body.analyzer:not(.solo) #unit #analysisBar{
+ display:flex;align-items:center;gap:9px;padding:0 13px;height:39px;flex:none;
+ font:500 12px -apple-system,sans-serif;color:var(--sub);background:var(--desk);border-top:1px solid var(--line);
+ white-space:nowrap
+}
+#analysisBar label,.inputRate{display:flex;align-items:center;gap:6px}
+.inputRate{font:12px ui-monospace,Menlo,monospace;color:var(--ink);margin-right:5px}
+.inputRate i{width:6px;height:6px;background:var(--tone);border-radius:100%}
+#analysisBar select{font:530 12px -apple-system,sans-serif;height:25px;color:var(--ink);padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:var(--menu);cursor:pointer;outline-offset:1px}
+#analysisBar select:hover,#analysisBar select:focus{border-color:var(--tone)}
+#fftInfo{font:11.5px ui-monospace,Menlo,monospace;margin-right:auto}
+body.analyzer:not(.solo) #unit.focus main{
+ display:grid!important;grid-template-columns:minmax(0,40fr) minmax(0,12fr) minmax(0,11fr) minmax(0,28fr) clamp(119px,11.8vw,192px)!important;
+ grid-template-rows:minmax(0,60fr) minmax(0,40fr)!important;gap:6px;padding:6px;min-height:0;background:var(--desk)
+}
+body.analyzer:not(.solo) #unit main section{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 12px 8px;min-width:0;min-height:0;box-sizing:border-box;overflow:hidden}
+body.analyzer #unit main #freq{grid-area:1/1/2/3}
+body.analyzer #unit main #space{grid-area:1/3/2/5}
+body.analyzer #unit main #vol{grid-area:1/5/3/6;padding-inline:9px}
+body.analyzer #unit main #flow{grid-area:2/1/3/2}
+body.analyzer:not(.solo) #unit main #art{grid-area:2/2/3/4;padding:0;isolation:isolate}
+body.analyzer #unit main #loud{grid-area:2/4/3/5}
+body.analyzer:not(.solo) #unit main .line{height:clamp(31px,5.9vh,46px);min-width:0;flex:none;gap:7px}
+body.analyzer #unit main .name{font:600 clamp(14px,1.28vw,20px) -apple-system,sans-serif;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+body.analyzer #unit main .meta{margin-left:auto;min-width:0;gap:10px}
+body.analyzer #unit main .line :is(.meta,.modes,.picks){font:500 clamp(11px,1vw,14px) -apple-system,sans-serif;color:var(--sub);display:flex;white-space:nowrap}
+body.analyzer #unit #bands{gap:clamp(6px,1vw,14px)}
+body.analyzer #unit .anTools{min-height:23px;gap:5px;margin-bottom:3px;font:500 11.5px -apple-system,sans-serif}
+body.analyzer #unit .anTools button,body.analyzer #unit #targetLU{display:inline-flex;align-items:center;justify-content:center;border-radius:5px;min-height:22px;padding:2px 5px;background:var(--wash);color:var(--sub);white-space:nowrap}
+body.analyzer #unit .anTools button[aria-pressed=true],body.analyzer #unit .anTools button:hover{color:var(--accent);background:var(--wash)}
+body.analyzer #unit #space #scopeBtns{display:flex;gap:1px;align-items:center}
+body.analyzer #unit #freq .specTools #specEdit{color:var(--tone);background:var(--wash);border-color:var(--line)}
+body.analyzer #unit .meterZoom{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--sub);padding:0 2px;width:20px;height:23px}
+body.analyzer #unit .meterZoom svg{width:15px;height:15px}
+body.analyzer #unit #space .corr{height:21px;margin-top:3px;gap:9px;font:500 11.5px -apple-system,sans-serif}
+body.analyzer #unit #space .corr b{font:600 12px Menlo,monospace;min-width:43px}
+body.analyzer #unit #vol .peakBlock{padding:0;margin:2px 0 8px}
+body.analyzer #unit #vol .pk{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+body.analyzer #unit #vol .pk #peakNum{font:570 clamp(22px,2.25vw,39px) -apple-system,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+body.analyzer #unit #vol .unit,body.analyzer #unit #vol .dim{font:500 11px -apple-system,sans-serif;color:var(--sub)}
+body.analyzer #unit #vol #lrSummary{display:block;white-space:pre;text-align:center;font:11px/1.55 Menlo,monospace;color:var(--sub);border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+body.analyzer #unit #loud #lu{display:block!important;font:550 clamp(30px,3.2vw,56px)/1 -apple-system,sans-serif;letter-spacing:-.04em;color:color-mix(in srgb,var(--tone) 55%,var(--ink));font-variant-numeric:tabular-nums}
+body.analyzer #unit #loud .valueRow{margin:0 0 5px;height:auto;min-height:0}
+body.analyzer #unit #loud .mainLU{gap:6px;align-items:baseline;display:flex}
+body.analyzer #unit #loud .mPlot{margin:0 0 5px;min-height:0}
+body.analyzer #unit #loud .unit{font-size:12px}
+body.analyzer #unit #loud .nums{margin:0;height:auto;gap:7px;padding-top:3px}
+body.analyzer #unit #loud .nums b{font:560 clamp(15px,1.46vw,23px)/1.25 -apple-system,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
+body.analyzer #unit #loud .numcap{font:500 11px -apple-system,sans-serif}
+body.analyzer #unit #art #artLabel,body.analyzer #unit #art #curArt{display:none}
+body.analyzer:not(.solo) #unit #art .sceneTools #dropBtn,body.analyzer:not(.solo) #unit #art .sceneTools #expandArt{display:inline-flex!important;align-items:center;color:white}
+body.analyzer #unit #art .sceneTools #dropBtn{gap:3px;max-width:88px}
+body.analyzer #unit #art .sceneTools #dropBtn i{width:11px;height:11px}
+body.analyzer #unit #freq .modes button[aria-pressed=true]{color:var(--tone)}
+body.analyzer #unit #art .sceneTools #dropBtn span{display:none}
+body.analyzer #unit #art .line{height:33px!important;justify-content:center;align-items:center;background:linear-gradient(#10151bba,transparent)}
+body.analyzer #unit #art .sceneTools{display:flex;align-items:center;justify-content:center;gap:7px}
+body.analyzer #unit #art .sceneTools button{color:white;font:550 12px -apple-system,sans-serif;background:#111a21a0;padding:3px 5px;white-space:nowrap}
+body.analyzer #unit #art .sceneTools .arrow{font:19px -apple-system,sans-serif;padding:0 4px;background:transparent}
+body.analyzer[data-detail=flow] #unit #flow,body.analyzer[data-detail=loud] #unit #loud,body.analyzer[data-detail=vol] #unit #vol{
+ position:fixed!important;z-index:30;inset:12px;background:var(--bg);box-shadow:0 0 0 150vmax #000c;padding:6px 22px 16px
+}
+body.analyzer #unit #freq .specTools #peakFreq{min-width:0;overflow:hidden}
+@media(max-width:1120px){
+ body.analyzer #unit #fftInfo{font-size:10px}
+ body.analyzer #unit #space .fieldTools #detector{display:none}
+ body.analyzer #unit #loud .line #primaryTag{display:none}
+ body.analyzer:not([data-detail=freq]) #unit #freq #scaleBtn{display:none}
+}
+@media(max-width:975px){
+ body.analyzer:not(.solo) #unit #analysisBar{gap:5px;padding-inline:8px}
+ body.analyzer #analysisBar #fftInfo{visibility:hidden;max-width:2px}
+ body.analyzer:not(.solo) #unit main section{padding:0 8px 5px}
+ body.analyzer #unit #space .fieldTools{gap:1px}
+ body.analyzer #unit #space .fieldTools button{padding-inline:4px;font-size:10.5px}
+ body.analyzer #unit #art .sceneTools{gap:3px}
+ body.analyzer #unit #art .sceneTools #dropBtn span{display:none}
+ body.analyzer #unit #loud #lu{font-size:26px}
+ body.analyzer #unit #loud .nums .numcap{font-size:10px}
+ body.analyzer #unit .line .name{font-size:14px}
+ body.analyzer #unit #loud #targetLU{padding:1px 3px;font-size:10px}
+ body.analyzer #unit #freq #peakFreq{display:none}
+}
+@media(max-height:470px){
+ body.analyzer:not(.solo) #unit #analysisBar{height:33px}
+ body.analyzer #unit #loud .nums b{font-size:15px}
+ body.analyzer #unit #loud .valueRow{margin:0}
+ body.analyzer #unit #space .corr{margin-top:0;height:17px}
+ body.analyzer #unit #space .plot{margin-top:0}
+}
+
+#targetLU[hidden]{display:none!important}

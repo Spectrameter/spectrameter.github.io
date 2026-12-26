@@ -1,0 +1,124 @@
+/* The quick strip has a fixed footprint in both the bypass and listening states. */
+.listenTools .eqModes{display:flex;align-items:center;gap:2px}
+#unit .listenTools .eqModes,
+#studio .moduleGear[data-space=tiny]+.listenTools .eqModes{display:none}
+#studio .listenTools[id$=spec] .eqModes button,
+#studio .listenTools[id$=spec] .eqModes button[aria-pressed=true]{
+ width:42px;gap:4px;font:600 10px/1 -apple-system,sans-serif!important;
+}
+#studio .listenTools[id$=spec] .eqModes button:last-child{width:55px}
+#studio .moduleGear[data-space=mid]+.listenTools[id$=spec] .eqModes button{width:25px}
+#studio .moduleGear[data-space=mid]+.listenTools .eqModes span{display:none}
+#studio .listenTools[id$=spec] .eqModes button[aria-pressed=true]{
+ background:var(--tone)!important;color:var(--bg)!important;
+}
+#studio .listenTools[id$=spec] button.monitorSwitch[aria-pressed=true],
+#unit main .line .listenTools[id$=spec] button.monitorSwitch[aria-pressed=true]{
+ background:transparent!important;color:inherit!important;
+}
+#studio #monitorBrand,body #unit.strip main #art .line #classicBrand{
+ position:absolute;z-index:12;margin:6px;padding:0;height:21px;width:21px;
+ border:0;overflow:hidden;border-radius:6px;cursor:pointer;background:none;
+ box-shadow:0 1px 4px #0a122533;
+}
+#studio #monitorBrand img,#unit #classicBrand img{display:block;width:100%;height:100%;pointer-events:none}
+#studio #monitorBrand[hidden]{display:none!important}
+#studio .moduleGear[data-space=compact]+.listenTools[id$=spec] .eqModes button{width:19px}
+#studio .moduleGear[data-space=compact]+.listenTools .eqModes span{display:none}
+
+/* The original six-meter layout uses flex headers, including in bar mode.
+   Let the filter group take part in sizing instead of covering the mode buttons. */
+body #unit main #art #classicBrand{display:none!important}
+body #unit.strip main #art .line #classicBrand{
+ display:flex!important;position:relative;flex:0 0 20px;margin:0 4px 0 0;
+ width:20px!important;height:20px!important;min-width:0;min-height:0;
+ border-radius:5px!important;background:none!important;padding:0!important
+}
+body #unit:is(.strip,:not(.strip)) main #freq > .line{
+ display:flex!important;align-items:center;container-type:inline-size;
+ padding-right:34px!important;gap:6px!important
+}
+body #unit.strip main #freq > .line{padding-right:33px!important}
+body #unit main #freq .line #tools-gear-spec{
+ position:static;transform:none;flex:none;margin-left:auto;align-self:center
+}
+body #unit main #freq .line .listenTools .eqModes{display:flex}
+body #unit main #freq .line .listenTools .eqModes button{
+ width:42px!important;height:22px!important;font:600 10px/1 -apple-system,sans-serif!important;gap:4px;
+}
+body #unit main #freq .line .listenTools .eqModes button:last-child{width:55px!important}
+body #unit main #freq .line .listenTools .eqModes button[aria-pressed=true]{
+ background:var(--tone)!important;color:var(--bg)!important
+}
+@container (max-width:550px){
+ body #unit main #freq .line #modeSet{display:none!important}
+}
+@container (max-width:360px){
+ body #unit main #freq .line .listenTools .eqModes button:nth-child(n){width:25px!important}
+ body #unit main #freq .line .listenTools .eqModes span{display:none}
+}
+@container (max-width:245px){
+ body #unit main #freq .line .listenTools .eqModes button:nth-child(n){width:20px!important}
+ body #unit main #freq .line .name{display:none!important}
+}
+@container (max-width:122px){
+ body #unit main #freq .line .listenTools .eqModes{display:none}
+}
+@container (min-width:95px) and (max-width:122px){
+ body #unit main #freq .line .listenTools .eqModes{display:flex;gap:1px}
+ body #unit main #freq .line .listenTools .eqModes button:nth-child(n){width:17px!important}
+ body #unit main #freq .line .listenTools button.monitorSwitch{width:22px!important}
+}
+
+/* The filter response repaints without touching the FFT or the other meters. */
+body > canvas#eqTrace{
+ position:fixed!important;pointer-events:none!important;z-index:9;display:block;
+ background:transparent!important;box-shadow:none!important;margin:0;border:0;padding:0;
+}
+body > canvas#eqTrace[hidden]{display:none!important}
+.listenTools .slopes{
+ display:inline-flex;flex:none;align-items:center;gap:1px;margin:0 3px;
+ border-radius:6px;background:color-mix(in srgb,currentColor 10%,transparent);
+}
+#studio .listenTools[id$=spec] .slopes button.slopeChoice,
+body #unit main #freq .listenTools .slopes button.slopeChoice{
+ display:inline-flex!important;width:25px!important;height:20px!important;
+ font:650 11px/1 -apple-system,sans-serif!important;letter-spacing:0!important;
+ border-radius:5px!important;font-variant-numeric:tabular-nums!important
+}
+#studio .listenTools[id$=spec] .slopes button.slopeChoice[aria-pressed=true],
+body #unit main #freq .listenTools .slopes button.slopeChoice[aria-pressed=true]{
+ background:var(--tone)!important;color:var(--bg)!important
+}
+#studio .listenTools[id$=spec] .slopes button.slopeChoice[data-slope="0"],
+body #unit main #freq .listenTools .slopes button.slopeChoice[data-slope="0"]{display:none!important}
+#studio .moduleGear:is([data-space=compact],[data-space=tiny]) + .listenTools[id$=spec] .slopes button.slopeChoice:not([data-slope="0"]){display:none!important}
+#studio .moduleGear:is([data-space=compact],[data-space=tiny]) + .listenTools[id$=spec] .slopes button.slopeChoice[data-slope="0"]{display:inline-flex!important}
+#studio .moduleGear[data-space=compact]+.listenTools .slopes{margin:0 1px}
+@container (max-width:600px){
+ body #unit main #freq .line #modeSet{display:none!important}
+}
+@container (max-width:404px){
+ body #unit main #freq .line .listenTools .eqModes button:nth-child(n){width:25px!important}
+ body #unit main #freq .line .listenTools .eqModes span{display:none}
+}
+@container (max-width:310px){
+ body #unit main #freq .line .name{display:none!important}
+}
+@container (max-width:188px){
+ body #unit main #freq .listenTools .slopes button.slopeChoice:not([data-slope="0"]){display:none!important}
+ body #unit main #freq .listenTools .slopes button.slopeChoice[data-slope="0"]{display:inline-flex!important;width:23px!important}
+ body #unit main #freq .listenTools .slopes{margin:0 1px}
+}
+@container (max-width:160px){
+ body #unit main #freq .line .listenTools .eqModes button:nth-child(n){width:20px!important}
+}
+@container (min-width:95px) and (max-width:142px){
+ body #unit main #freq .line .listenTools button.monitorSwitch{display:none!important}
+ body #unit main #freq .line .listenTools .eqModes button:nth-child(n){width:17px!important}
+ body #unit main #freq .line .listenTools .eqModes{display:flex;gap:1px}
+ body #unit main #freq .line .listenTools .slopes{margin:0}
+}
+@container (max-width:53px){
+ body #unit main #freq .listenTools .slopes{display:none}
+}

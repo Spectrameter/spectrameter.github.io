@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spectra: free audio meters for Mac</title>
+<meta name="description" content="Live meters for everything your Mac plays. Free.">
+<meta property="og:title" content="Spectra: free audio meters for Mac">
+<meta property="og:description" content="Live meters for everything your Mac plays. Free.">
+<meta property="og:url" content="https://spectrameter.github.io/">
+<meta property="og:image" content="https://spectrameter.github.io/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="canonical" href="https://spectrameter.github.io/">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <a class="name" href="./"><img src="icon.png" alt="" width="26" height="26">Spectra</a>
+ <a class="more" href="manual/">Manual</a>
+ <a class="get small" href="download/?go">Download</a>
+</header>
+<main id="main">
+<section class="hero">
+ <h1>Sound looks good.</h1>
+ <p class="lead">Live meters for everything your Mac plays.</p>
+ <a class="get" href="download/?go">Download for Mac</a>
+</section>
+
+<section id="show" class="show" aria-label="Spectra, live">
+ <div class="window" role="img" aria-label="The window of Spectra with its meters moving"><iframe id="board" inert></iframe></div>
+ <div class="look">
+  <p id="worn" aria-hidden="true"></p>
+  <fieldset id="tiles"><legend>Skin</legend></fieldset>
+  <div id="keys" class="keys" hidden>
+   <button id="dark" type="button" aria-pressed="true" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13z"/><circle class="line" cx="8" cy="8" r="6.2"/></svg></button>
+   <button id="sound" type="button" aria-pressed="false" aria-label="Sound" title="Sound"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6v4h2.6L8 13V3L4.6 6z"/><path class="on line" d="M10.4 5.6a3.4 3.4 0 0 1 0 4.8M12.2 3.8a6 6 0 0 1 0 8.4"/><path class="off line" d="m11 6 4 4m0-4-4 4"/></svg></button>
+   <button id="run" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="off" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="on" d="M4.5 2.5v11l9-5.5z"/></svg></button>
+  </div>
+ </div>
+</section>
+
+<section class="view">
+ <h2>Always in view.</h2>
+ <p class="lead">A slim bar at the top of your screen.</p>
+ <div class="screen" role="img" aria-label="The bar of Spectra at the top of a Mac screen, above a music program">
+  <div class="menubar"><b>Studio</b><span>File</span><span>Edit</span><span>View</span><time></time></div>
+  <iframe id="bar" inert></iframe>
+  <svg class="song" viewBox="0 0 1160 430" preserveAspectRatio="xMidYMin slice"><defs><pattern id="pw" width="99" height="30" patternUnits="userSpaceOnUse" y="89"><path d="M1.5 14.0v2.0M4.5 13.1v3.8M7.5 11.0v8.0M10.5 10.8v8.3M13.5 10.5v9.0M16.5 8.0v13.9M19.5 4.3v21.4M22.5 4.5v20.9M25.5 4.6v20.9M28.5 8.2v13.6M31.5 6.4v17.2M34.5 8.5v13.1M37.5 9.6v10.8M40.5 10.6v8.8M43.5 11.0v8.0M46.5 10.2v9.6M49.5 12.8v4.4M52.5 13.0v3.9M55.5 10.7v8.7M58.5 11.2v7.7M61.5 9.7v10.6M64.5 7.2v15.6M67.5 5.8v18.4M70.5 4.4v21.2M73.5 3.9v22.2M76.5 9.0v11.9M79.5 5.8v18.5M82.5 5.8v18.5M85.5 7.4v15.2M88.5 9.9v10.2M91.5 9.4v11.2M94.5 11.9v6.1M97.5 11.2v7.5"/></pattern><pattern id="pn" width="116" height="30" patternUnits="userSpaceOnUse" y="89"><path d="M6 21h16M26 15h10M40 9h18M62 15h8M74 24h14M92 18h16"/></pattern></defs><rect class="pane" x="34" y="26" width="1092" height="480" rx="11"/><circle cx="56" cy="46" r="5.5"/><circle cx="75" cy="46" r="5.5"/><circle cx="94" cy="46" r="5.5"/><path class="hair" d="M34 66h1092M196 66v440M438 66v440M670 66v440M902 66v440"/><rect class="name" x="56" y="97" width="64" height="7" rx="3.5"/><rect class="c1" x="208" y="82" width="228" height="38" rx="6"/><rect fill="url(#pn)" x="212" y="82" width="220" height="38"/><rect class="c1" x="498" y="82" width="228" height="38" rx="6"/><rect fill="url(#pn)" x="502" y="82" width="220" height="38"/><rect class="c1" x="788" y="82" width="328" height="38" rx="6"/><rect fill="url(#pn)" x="792" y="82" width="320" height="38"/><rect class="name" x="56" y="141" width="46" height="7" rx="3.5"/><rect class="c2" x="208" y="126" width="908" height="38" rx="6"/><rect fill="url(#pw)" x="212" y="126" width="900" height="38"/><rect class="name" x="56" y="185" width="82" height="7" rx="3.5"/><rect class="c1" x="324" y="170" width="170" height="38" rx="6"/><rect fill="url(#pn)" x="328" y="170" width="162" height="38"/><rect class="c1" x="556" y="170" width="170" height="38" rx="6"/><rect fill="url(#pn)" x="560" y="170" width="162" height="38"/><rect class="c1" x="788" y="170" width="170" height="38" rx="6"/><rect fill="url(#pn)" x="792" y="170" width="162" height="38"/><rect class="c1" x="1020" y="170" width="96" height="38" rx="6"/><rect fill="url(#pn)" x="1024" y="170" width="88" height="38"/><rect class="name" x="56" y="229" width="54" height="7" rx="3.5"/><rect class="c3" x="440" y="214" width="286" height="38" rx="6"/><rect fill="url(#pw)" x="444" y="214" width="278" height="38"/><rect class="c3" x="788" y="214" width="328" height="38" rx="6"/><rect fill="url(#pw)" x="792" y="214" width="320" height="38"/><rect class="name" x="56" y="273" width="70" height="7" rx="3.5"/><rect class="c2" x="266" y="258" width="112" height="38" rx="6"/><rect fill="url(#pw)" x="270" y="258" width="104" height="38"/><rect class="c2" x="440" y="258" width="112" height="38" rx="6"/><rect fill="url(#pw)" x="444" y="258" width="104" height="38"/><rect class="c2" x="614" y="258" width="112" height="38" rx="6"/><rect fill="url(#pw)" x="618" y="258" width="104" height="38"/><rect class="c2" x="788" y="258" width="112" height="38" rx="6"/><rect fill="url(#pw)" x="792" y="258" width="104" height="38"/><rect class="c2" x="962" y="258" width="154" height="38" rx="6"/><rect fill="url(#pw)" x="966" y="258" width="146" height="38"/><rect class="name" x="56" y="317" width="40" height="7" rx="3.5"/><rect class="c1" x="208" y="302" width="460" height="38" rx="6"/><rect fill="url(#pn)" x="212" y="302" width="452" height="38"/><rect class="c1" x="730" y="302" width="386" height="38" rx="6"/><rect fill="url(#pn)" x="734" y="302" width="378" height="38"/><rect class="name" x="56" y="361" width="60" height="7" rx="3.5"/><rect class="c3" x="556" y="346" width="228" height="38" rx="6"/><rect fill="url(#pw)" x="560" y="346" width="220" height="38"/><rect class="c3" x="846" y="346" width="270" height="38" rx="6"/><rect fill="url(#pw)" x="850" y="346" width="262" height="38"/><rect class="name" x="56" y="405" width="76" height="7" rx="3.5"/><rect class="c2" x="382" y="390" width="344" height="38" rx="6"/><rect fill="url(#pn)" x="386" y="390" width="336" height="38"/><rect class="c2" x="788" y="390" width="286" height="38" rx="6"/><rect fill="url(#pn)" x="792" y="390" width="278" height="38"/><path class="head" d="M684 66v440"/></svg>
+ </div>
+</section>
+
+<section class="end">
+ <img src="icon.png" alt="" width="96" height="96">
+ <h2>Free.</h2>
+ <a class="get" href="download/?go">Download for Mac</a>
+ <p class="small">macOS 14.2 or later</p>
+</section>
+
+<script type="module" src="site.js"></script>
+</main>
+<footer>
+ <a href="changelog/">What’s new</a><a href="https://github.com/spectrameter/spectrameter.github.io/issues">Support</a><a href="invoice/">Invoice</a><a href="license/">License</a><a href="privacy/">Privacy</a>
+ <p>© 2026 Spectra</p>
+</footer>
+</body>
+</html>
