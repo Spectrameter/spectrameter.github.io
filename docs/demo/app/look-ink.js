@@ -207,11 +207,11 @@ looks[6]=(()=>{
      c.strokeStyle=z.paint||sumi(p);c.lineWidth=m?1:1.25;c.stroke(line)
     }
     if(z.other){p.stroke(z.other,p.bg,3.4,.7);p.stroke(z.other,p.hot,1.5)}
-    if(z.top&&pts){
-     const [x,y]=z.top,s=m?30:52;
-     c.globalAlpha=.85;put(p,'spatter',cmp(x-s*.35,b.x,b.x+b.w-s),max(b.y,y-s*.95),s,s,(g,s)=>{g.fillStyle=sumi(p);for(const [a,b,r] of [[.2,.42,.045],[.62,.3,.03],[.78,.52,.05],[.5,.1,.018],[.9,.3,.014],[.08,.62,.02],[.7,.12,.012],[.33,.22,.012],[.95,.66,.018]]){blot(g,a*s,b*s,r*s,a*99,.2);g.fill()}});c.globalAlpha=1;
-     stamp(p,x,y,m?9:13)
-    }
+   },
+   sign(p,{at:[x,y],b,alone}){
+    const m=p.mini,c=p.c,s=m?30:52;
+    if(alone){c.globalAlpha=.85;put(p,'spatter',cmp(x-s*.35,b.x,b.x+b.w-s),max(b.y,y-s*.95),s,s,(g,s)=>{g.fillStyle=sumi(p);for(const [a,b,r] of [[.2,.42,.045],[.62,.3,.03],[.78,.52,.05],[.5,.1,.018],[.9,.3,.014],[.08,.62,.02],[.7,.12,.012],[.33,.22,.012],[.95,.66,.018]]){blot(g,a*s,b*s,r*s,a*99,.2);g.fill()}});c.globalAlpha=1}
+    stamp(p,x,y,m?9:13)
    }
   },
   space:{ring:true,get rim(){return state.scope===1?.05:.17},mark:.82,

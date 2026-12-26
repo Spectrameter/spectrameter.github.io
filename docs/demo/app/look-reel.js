@@ -99,15 +99,18 @@ design(10,(tinge,itself)=>{
     const {b,end,pts}=z,m=p.mini,c=p.c,n=slots=lanes(p,b),w=b.w/n;
     if(z.hold)for(const q of z.hold)p.stroke(q,p.sub,.8,.75);
     if(pts){
-     const row=p.columns(pts,b,n),cw=w*.84,ch=cmp(w*.55,5,10);let top=-1;
-     c.beginPath();row.forEach((q,i)=>{if(end-q.y>1){c.rect(b.x+w*(i+.5)-w*.17,q.y,w*.34,end-q.y);if(top<0||q.y<row[top].y)top=i}});
+     const row=p.columns(pts,b,n),cw=w*.84,ch=cmp(w*.55,5,10),im=cap(p,cw,ch,!!z.lit);
+     c.beginPath();row.forEach((q,i)=>{if(end-q.y>1)c.rect(b.x+w*(i+.5)-w*.17,q.y,w*.34,end-q.y)});
      c.fillStyle=p.ladder('eq',b,p.light?.12:.3);c.fill();
-     const im=cap(p,cw,ch,false);
-     row.forEach((q,i)=>{if(end-q.y>1)c.drawImage(i===top?cap(p,cw,ch,true):im,b.x+w*(i+.5)-cw/2,q.y-ch/2,cw,ch)});
+     row.forEach((q,i)=>{if(end-q.y>1)c.drawImage(im,b.x+w*(i+.5)-cw/2,q.y-ch/2,cw,ch)});
      p.stroke(pts,z.paint||p.ink,m?1:1.25)
     }
     if(z.other){p.stroke(z.other,p.bg,3.2,.7);p.stroke(z.other,p.hot,1.4)}
-    if(z.top){const [x,y]=z.top,d=m?4:5.5,Y=max(b.y+d*1.5,y-ceil(w*.25)-1);polygon(c,[[x,Y],[x-d*.75,Y-d*1.5],[x+d*.75,Y-d*1.5]],p.hot)}
+   },
+   bars:true,whole:true,
+   sign(p,{at:[x,y],b}){
+    const w=b.w/lanes(p,b),cw=w*.84,ch=cmp(w*.55,5,10),d=p.mini?4:5.5,Y=max(b.y+d*1.5,y-ceil(w*.25)-1);
+    p.c.drawImage(cap(p,cw,ch,true),x-cw/2,y-ch/2,cw,ch);polygon(p.c,[[x,Y],[x-d*.75,Y-d*1.5],[x+d*.75,Y-d*1.5]],p.hot)
    }
   },
   space:snug({ring:true,mark:.8,

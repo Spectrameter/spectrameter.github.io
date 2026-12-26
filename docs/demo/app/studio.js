@@ -588,7 +588,7 @@ function install(){
  $('eDrop').onclick=manualDrop;
  Array.from($('eBands').children).forEach((e,i)=>e.onclick=()=>chooseBand(i));
  panel.addEventListener('contextmenu',e=>{
-  e.preventDefault();if(document.documentElement.classList.contains('alone'))return;const h=hit(e).s;if(h?.action==='aux')menu(e,h.name);else if(h&&menuIDs[h.name])menu(e,menuIDs[h.name])
+  e.preventDefault();if(bareWindow)return;const h=hit(e).s;if(h?.action==='aux')menu(e,h.name);else if(h&&menuIDs[h.name])menu(e,menuIDs[h.name])
  });
  panel.onpointermove=e=>{
   const {x,y,s}=hit(e),last=hover;
@@ -598,15 +598,14 @@ function install(){
   if(hover||last)probe()
  };
  panel.onpointerleave=()=>{if(hover){hover=null;probe()}};
- panel.ondblclick=e=>{if(!bar&&hit(e).s?.name==='Spectrum'&&!audition.armed)openMeter('freq')};
+ panel.ondblclick=e=>{if(!bar&&!alone&&hit(e).s?.name==='Spectrum'&&!audition.armed)openMeter('freq')};
  panel.onclick=e=>{
   const s=hit(e).s;if(!s)return;
   if(previewing){stopPreview();return}
   const k=s.action;
-
-  if(k==='scene'&&!bar)expand()
-  if(k==='zoom'&&s.name!=='Spectrum'&&!bar){hover=null;openMeter(graphIDs[s.name])}
-  
+  if(bar||alone)return;
+  if(k==='scene')expand();
+  if(k==='zoom'&&s.name!=='Spectrum'){hover=null;openMeter(graphIDs[s.name])}
  }
 }
 // Where a change by hand is kept: with the grid while that stands in for a shape without room.

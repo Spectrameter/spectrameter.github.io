@@ -7,8 +7,8 @@ body.gripping[data-grip="grab"] * {cursor:grabbing!important}
 .dropMeter {background:#75e5c824;border:2px solid #75e5c8;border-radius:7px}
 #prevArt,#nextArt,#dPrev,#dNext,#curArt {display:none!important}
 #studio :is(#genrePick,#toneShape){position:absolute;margin:0;margin-top:5px;z-index:12;appearance:none;font:600 11px/1 -apple-system;border:0;height:24px;color:var(--read);background:#8893a020;border-radius:5px;padding:0 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#studio #genrePick{transform:translateX(calc(-100% - 59px));text-align:center}
+#studio #genrePick{transform:translateX(calc(-100% - 59px - var(--wide,0px)));text-align:center}
 #studio #toneShape svg{display:block;width:17px;height:17px}
-#studio #toneShape{transform:translateX(-56px);width:25px;font-size:12px}
+#studio #toneShape{transform:translateX(calc(-56px - var(--wide,0px)));width:25px;font-size:12px}
 #studio.mini :is(#genrePick,#toneShape){margin-top:2px;height:21px}
 #studio :is(#genrePick,#toneShape):hover{background:#8893a049}

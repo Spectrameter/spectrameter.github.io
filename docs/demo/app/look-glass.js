@@ -111,8 +111,8 @@ design(8,(tinge,itself)=>{
     const {b,end,pts}=z,m=p.mini,c=p.c;
     if(z.hold){c.setLineDash([2,3]);for(const q of z.hold)p.stroke(q,p.sub,1.2,.9);c.setLineDash([])}
     if(pts){
-     const n=lights(b,m),w=b.w/n;
-     c.beginPath();for(const q of p.columns(pts,b,n))if(end-q.y>1)lancet(c,q.x+1,q.x+q.w-1,end,q.at,q.y,q.y+min((end-q.y)*.7,w*1.25));
+     const n=lights(b,m),w=b.w/n,pitch=b.h/max(3,round(b.h/(w*1.18))),list=p.columns(pts,b,n);p.row=y=>b.y+pitch*floor((y-b.y)/pitch+.01);
+     c.beginPath();for(const q of list)if(end-q.y>1)lancet(c,q.x+1,q.x+q.w-1,end,q.at,q.y,q.y+min((end-q.y)*.7,w*1.25));
      c.fillStyle=p.sheet('lights',b.x,b.y,b.w,b.h,(g,W,H)=>{
       const h=H/max(3,round(H/(w*1.18)));
       for(let i=0;i<n;i++)for(let j=0;j*h<H;j++){
@@ -131,8 +131,8 @@ design(8,(tinge,itself)=>{
      thread(p,pts,m?1.2:1.5,z.paint,z.paint&&p.light?tinge('#fffaf0'):undefined,1.7)
     }
     if(z.other)thread(p,z.other,1.5,p.hot,p.light?tinge('#fffaf0'):undefined,1.7);
-    if(z.top){const h=min(m?5:7,round(z.top[1]-b.y)/2);if(h>1)stone(p,z.top[0],z.top[1]-h,h)}
-   }
+   },
+   sign(p,{at:[x,y],b,alone}){const h=min((p.mini?5:7)+(alone?2:0),round(y-b.y)/2);if(h>1)stone(p,x,y-h,h)}
   },
   space:{ring:true,rim:.12,
    half:{rim:.13,

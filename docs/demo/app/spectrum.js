@@ -90,11 +90,63 @@ function updateSpectrum(frame){
  }
  traces[0].push(values,t);
  if(other)traces[1].push(other,t);
+ remember(t);
  if(key!==spectrumStamp){
   spectrumStamp=key;rateReadout(frame);
   $('fftRead').textContent=fft&&rate?fft.toLocaleString('en-US')+' FFT  ·  '+(rate/fft).toFixed(2)+' Hz/bin  ·  '+(1000*fft/rate).toFixed(1)+' ms':'Waiting for input';
   $('fftRead').title='Actual FFT bin spacing and analysis window duration'
  }
+}
+// How the skin that is on shows its strong notes: 0 not at all, 1 the loudest alone, 2 a mark on each, 3 by colour.
+const strongMode=()=>[0,1,2].includes(state.strong[lookID()])?state.strong[lookID()]:3;
+// The strong notes are read from a memory of the traces that falls 15 dB a second, and the loudest gives way only to a note
+// 4 dB louder, or one that has stayed louder for a while: 3 dB for 0.7 seconds, 1 dB for two. Read from the trace itself it changed its place 2.4 times a second in twelve songs, this way 0.4 times.
+function remember(time){
+ const [{values,size},other]=traces,q=traces.memory??={level:new Float32Array(size),top:0,place:0,lead:0,notes:[],apart:0,time:-Infinity},dt=time-q.time;
+ if(!(dt>0))return;
+ const {level}=q,fall=dt<1?15*dt:Infinity,near=Math.round(size/120),ease=s=>1-Math.exp(-dt/s);let k=0,j=q.top;
+ for(let i=0;i<size;i++){level[i]=Math.max(values[i],other?other.values[i]:-Infinity,level[i]-fall);if(level[i]>level[k])k=i}
+ for(let i=Math.max(0,q.top-near);i<=Math.min(size-1,q.top+near);i++)if(level[i]>level[j])j=i;
+ const wait=(q,gap)=>{q.lead=gap>.01?q.lead+gap*dt:0;return q.lead<2&&gap<=4};
+ // Within one note the loudest cell trembles by half a semitone up to 15 times a second. The place moves on for half a decibel, its mark within a fifth of a second.
+ if(wait(q,level[k]-level[j])){if(level[j]>level[q.top]+.5)q.top=j}else{q.top=q.place=k;q.lead=0}
+ q.place+=(q.top-q.place)*ease(.2);
+ q.time=time;
+ if(strongMode()<2){q.notes=[];return}
+ // A mark comes within a fifth of a second and goes in half of one. One whose note moves a little moves along.
+ // Where marks would meet the louder note has it, and the one that has it already gives way like the loudest.
+ const peak=(i,reach)=>{let v=-Infinity;for(let k=Math.max(0,Math.round(i-reach));k<=i+reach&&k<size;k++)if(level[k]>v)v=level[k];return v};
+ for(const m of q.notes)if(m.held&&!wait(m,peak(m.i,q.apart)-peak(m.i,near)))m.held=false;
+ const found=strongNotes(level,8,q.apart,i=>q.notes.some(m=>m.held&&Math.abs(m.i-i)<=near)?4:0),along=ease(.08);
+ for(const m of q.notes){
+  let to=null;for(const n of found)if(!n.taken&&Math.abs(n.i-m.i)<=2*near&&!(to&&Math.abs(to.i-m.i)<=Math.abs(n.i-m.i)))to=n;
+  if(to){to.taken=true;for(const k of ['i','from','to','v'])m[k]+=(to[k]-m[k])*along}
+  const u=to?.u??0;if(m.held!==!!to){m.held=!!to;m.lead=0}m.u+=(u-m.u)*ease(u>m.u?.2:.5)
+ }
+ q.notes=[...q.notes.filter(m=>m.u>.02),...found.filter(n=>!n.taken).map(({i,v,from,to,u})=>({i,v,from,to,held:true,lead:0,u:u*ease(.2)}))]
+}
+// The notes that stand out, the loudest first: each lies at cell i and reaches from `from` to `to`. u runs from 0 to 1 with how far
+// a note stands out, how near it comes to the loudest and how far it lies above the first one left out. Of two notes less than
+// `apart` cells from each other only one counts; `ahead` tells how many dB a cell has in hand.
+function strongNotes(level,count,apart=0,ahead=()=>0){
+ const N=level.length,list=[];let top=-Infinity;for(let i=0;i<N;i++)if(level[i]>top)top=level[i];
+ // How far it falls to one side before something louder comes, up to 12 dB, and whether the axis ends first.
+ let low=0,open=false;const side=(i,step)=>{const v=level[i];let k=i+step;low=v;for(;low>v-12&&level[k]<=v;k+=step)if(level[k]<low)low=level[k];open=level[k]===undefined;return v-low};
+ for(let i=0;i<N;i++){
+  const v=level[i];if(v<top-18||v<=state.floor||level[i-1]>=v||level[i+1]>v)continue;
+  const l=side(i,-1),L=open,r=side(i,1),R=open,u=fit(((L!==R?L?r:l:L?Math.max(l,r):Math.min(l,r))-7)/5)*fit((v-top+18)/6);if(!u)continue;
+  let from=i,to=i+1;while(from>0&&level[from-1]>v-10)from--;while(to<N&&level[to]>v-10)to++;
+  const was=list.at(-1);
+  if(was){let m=was.i;for(let k=m;k<=i;k++)if(level[k]<level[m])m=k;was.to=Math.min(was.to,m);from=Math.max(from,m)}
+  list.push({i,v,u,from,to})
+ }
+ for(const q of list)q.rank=q.v+ahead(q.i);
+ list.sort((a,b)=>b.rank-a.rank);const best=[];
+ for(const q of list)if(!best.some(w=>Math.abs(w.i-q.i)<apart)){
+  if(best.length===count){for(const w of best)w.u*=fit((w.rank-q.rank)/2);break}
+  best.push(q)
+ }
+ return best
 }
 function gridLines(w){
  const lo=gridLo,hi=gridHi,span=hi-lo;

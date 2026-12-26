@@ -35,8 +35,9 @@ const cards=(()=>{
   const waves=Array.from({length:840},(_,i)=>{
    const t=NOW-(839-i)*.005,e=(.26+.62*kick(t))*(.74+.26*rnd(i)),f=(.24+.5*kick(t)+.12*hat(t))*(.74+.26*rnd(i+.5));return [t,max(e,f),-e*.94,e,-f,f*.9]
   });
-  const values=frames[43].s.map(v=>v/10);
-  return {frames,rows,waves,traces:[{values,peak:values.map(v=>v+4)}]}
+  const values=frames[43].s.map(v=>v/10),top=values.indexOf(max(...values));
+  const traces=[{values,peak:values.map(v=>v+4)}];traces.memory={level:values,top,place:top,notes:strongNotes(values,8)};
+  return {frames,rows,waves,traces}
  }
  // The song hits the target in the middle and misses it on both sides, whatever the target is.
  function balance(broad){

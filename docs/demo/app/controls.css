@@ -110,7 +110,7 @@ body[data-detail] #unit main .moduleGear {flex-shrink:0}
 #unit main section > .line {position:relative;padding-right:34px}
 #unit main section > .line .moduleGear {position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0;z-index:2}
 #unit main section > .line .name {min-width:0;overflow:hidden;padding:.25em 0 .25em 3px;margin:-.25em 0 -.25em -3px;text-overflow:ellipsis;white-space:nowrap}
-#unit main section > .line {padding-right:34px!important}
+#unit main section > .line {padding-right:calc(34px + var(--wide,0px))!important}
 #unit.focus main #vol .peakBlock {right:calc(var(--slot,var(--pad,14px)) + 34px)!important}
 
 #irisOptics::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--art-rim);pointer-events:none}
@@ -120,8 +120,8 @@ body[data-detail] #unit main .moduleGear {flex-shrink:0}
 body[data-detail=freq] #space .listenTools,body[data-detail=space] #freq .listenTools{visibility:hidden}
 .listenTools[hidden],#listenHint[hidden],#unit main .line .listenTools button[hidden],#studio .listenTools button[hidden]{display:none!important}
 #studio .listenTools{transform:translateX(calc(-100% - 32px));margin-top:5px;color:var(--read)}
-#studio.mini .listenTools{transform:translateX(calc(-100% - 27px));margin-top:2px}
-#unit main .line .listenTools{right:32px;top:50%;transform:translateY(-50%);color:var(--ink)}
+#studio.mini .listenTools{transform:translateX(calc(-100% - 49px));margin-top:2px}
+#unit main .line .listenTools{right:calc(32px + var(--wide,0px));top:50%;transform:translateY(-50%);color:var(--ink)}
 #unit main #freq>.line{padding-right:67px!important}
 #unit main #space>.line{padding-right:108px!important}
 #unit main #space>.line:has(.halfRing:not([hidden])){padding-right:131px!important}
@@ -149,7 +149,14 @@ body[data-detail=freq] #space .listenTools,body[data-detail=space] #freq .listen
 body.away .listenTools:not(:has(.eqModes [aria-pressed=true],.monitorSwitch[aria-pressed=true],:focus-visible)),body.away .moduleGear:not(:focus-visible),body.away #toneShape:not(:focus-visible){opacity:0!important}
 body.away #genrePick{background:none!important;box-shadow:none!important;border-color:transparent!important}
 /* One meter in a window of its own: the window has the controls. */
-.alone :is(#genrePick,#toneShape,.moduleGear){display:none!important}
+.bare :is(#genrePick,#toneShape,.moduleGear){display:none!important}
+/* In a bar the way to a large window of the meter stands before the gear, and all else in the title row moves over. */
+:is(#studio:not(.mini),#unit:not(.strip)) .wideView{display:none!important}
+.wideView svg{width:14px;height:14px}
+#studio.mini,#unit.strip{--wide:22px}
+#unit.strip .line .name.cut{visibility:hidden}
+#studio.mini > .wideView{margin-left:-22px}
+#unit.strip main section > .line .wideView{width:22px;margin-right:26px}
 
 /* English inspector copy; native inspector layout is handled by the host. */
 html[lang=en] #meterSetup {width:min(410px,calc(100vw - 14px))}

@@ -143,7 +143,7 @@ design(4,(tinge,itself)=>{
    live(p,z){
     const {b,end,pts}=z,m=p.mini,c=p.c,q=snap(p,z);
     if(pts){
-     const list=p.columns(pts,b,cmp(b.w/(m?13:22),8,54)),w0=list[0].w,h=q.n(m?5:cmp(w0*.62,7,12)),k=q.n(m?1.8:3),E=q.y(end),at=(i,y)=>{const j=floor((E-y)/h),v=hue(min(.99,(j+.5)*h/b.h*1.12));return v};
+     const list=p.columns(pts,b,cmp(b.w/(m?13:22),8,54)),w0=list[0].w,h=q.n(m?5:cmp(w0*.62,7,12)),k=q.n(m?1.8:3),E=q.y(end),at=(i,y)=>z.lit?box[4]:hue(min(.99,(floor((E-y)/h)+.5)*h/b.h*1.12));p.row=y=>E-ceil((E-y)/h-.01)*h;
      const wall=p.sheet(['wall',list.length,round(list[1]?.x),b.h].join(),b.x,E-ceil(b.h/h)*h,b.w,ceil(b.h/h)*h,(g,W,H)=>list.forEach((v,i)=>{const x=q.n(v.x-b.x),w=q.n(v.x+v.w-b.x)-x-q.one;for(let y=H-h;y>-h;y-=h)front(g,x,y,w,h-q.one,at(i,E-H+y+h/2))}),'no-repeat');
      c.beginPath();const tops=[];
      list.forEach((v,i)=>{const x=q.x(v.x),w=q.x(v.x+v.w)-x-q.one,y=q.y(v.y);if(E-y<k+1)return;c.rect(x,y+k,w,E-y-k);tops.push([x,y,w,at(i,y+k+q.one)])});
@@ -155,8 +155,9 @@ design(4,(tinge,itself)=>{
     }
     if(z.hold)for(const h of z.hold){c.setLineDash([1,4.5]);p.stroke(h,p.sub,2.2,.9);c.setLineDash([])}
     if(z.other)cord(p,z.other,p.hot,1.6);
-    if(z.top)button(p,...z.top,m?3.6:5.2,box[4])
-   }
+   },
+   // A light rim, or a red stud is lost on red bricks.
+   sign(p,z){const r=p.mini?3.6:5.2;dot(p.c,...z.at,r+1.5,p.light?tinge('#ffffff'):p.ink);button(p,...z.at,r,box[4])}
   },
   space:{ring:true,rim:.05,mark:.84,
    half:{rim:.135,

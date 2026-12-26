@@ -133,7 +133,7 @@ const arranger=(()=>{
  ghost.hidden=outline.hidden=true;document.body.append(ghost,outline);
  let gesture=null,cached=null,pending=0,block=false;
  const invalidate=()=>cached=null;
- const available=()=>!solo&&!document.body.dataset.detail&&!previewing&&!document.documentElement.classList.contains('alone');
+ const available=()=>!solo&&!document.body.dataset.detail&&!previewing&&!alone;
  function grid(){
   if(cached)return cached;
   const slots=boxes(),edges=[];

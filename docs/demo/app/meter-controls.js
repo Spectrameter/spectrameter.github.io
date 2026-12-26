@@ -56,6 +56,17 @@ const controls=(()=>{
   b.title=namesByKind[kind]+' Settings';b.setAttribute('aria-label',b.title);
   b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','meterSetup');b.setAttribute('aria-expanded','false');return b
  }
+ // In a bar the button before the gear shows the meter large, in a window of its own (MeterWindow.swift).
+ function wide(kind,gear){
+  const b=button('',()=>{
+   const r=b.getBoundingClientRect(),gram=kind==='vis'&&!editions.custom()&&state.visual!==1;
+   if(gram&&state.waterfall===!!state.visual)change('waterfall',!state.visual); // the slot of the waveform shows these as well
+   send({enlarge:gram?'gram':meterByKind[kind]||kind,at:(r.left+r.width/2)/innerWidth})
+  },'Expand · '+namesByKind[kind]);
+  b.className='moduleGear wideView';b.hidden=gear.hidden;b.setAttribute('aria-label',b.title);setGlyph(b,expan);gear.before(b)
+ }
+ // The title row of a narrow bar has no room for a long name. One that would be cut stays away.
+ const names=new ResizeObserver(list=>{for(const {target:n} of list)n.classList.toggle('cut',n.scrollWidth>n.clientWidth+1)});
  // Only geometry changes write to the DOM; audio frames keep the same buttons.
  function placeGears(hotspots,w,h){
   if(bar===previousBar&&w===previousW&&h===previousH&&previousSpots.length===hotspots.length&&hotspots.every((v,i)=>{
@@ -65,25 +76,25 @@ const controls=(()=>{
   const modules=hotspots.filter(p=>p.action==='zoom'||p.action==='scene'||p.action==='aux');
   const kinds={'Spectrum':'spec','Sound field':'field','Waveform':'vis','Levels':'levels','Loudness':'loud','Visual':'art'};
   toneShape.hidden=tonePick.hidden=true;
-  const unit=$('studioPanel').clientWidth/w;
+  const unit=$('studioPanel').clientWidth/w,spare=bar?22:0;
   const visual=bar&&modules.find(p=>p.action==='scene'||p.name==='Visual');
   badge.hidden=!visual||visual.w*unit<76;
   if(!badge.hidden){
    badge.style.left=(100*visual.x/w)+'%';badge.style.top=(100*visual.y/h)+'%'
   }
-  for(const b of gears.values())b.hidden=true;
+  for(const b of gears.values())b.hidden=b.previousSibling.hidden=true;
   for(const p of modules){const kind=kinds[p.name]||p.name,b=gears.get(kind);if(!b)continue;
-   b.hidden=false;
-   if(kind==='field')b.classList.toggle('wideField',p.w*unit>=390);
-   if(kind==='spec')b.dataset.space=p.w*unit<164?'tiny':p.w*unit<312?'compact':p.w*unit<396?'mid':'wide';
+   const room=p.w*unit-spare;
+   if(kind==='field')b.classList.toggle('wideField',room>=390);
+   if(kind==='spec')b.dataset.space=room<164?'tiny':room<312?'compact':room<396?'mid':'wide';
    if(kind==='tone'){
     for(const el of [tonePick,toneShape]){
      el.style.left=((p.x+p.w)/w*100)+'%';el.style.top=(p.y/h*100)+'%';el.hidden=false
     }
-    tonePick.style.width=Math.min(130,p.w*unit-(p.w*unit<175?64:p.w*unit<326?116:184))+'px';
+    tonePick.style.width=Math.min(130,room-(room<175?64:room<326?116:184))+'px';
     syncTone()
    }
-   b.style.left=((p.x+p.w)/w*100)+'%';b.style.top=(p.y/h*100)+'%'
+   for(const q of [b,b.previousSibling]){q.hidden=false;q.style.left=((p.x+p.w)/w*100)+'%';q.style.top=(p.y/h*100)+'%'}
   }
   audition.place()
  }
@@ -131,7 +142,7 @@ const controls=(()=>{
   };
   const press=b=>choice(b.textContent.trim(),()=>b.click(),b.getAttribute('aria-pressed')==='true',[],b.disabled);
   const activeTabs=groups[openKind].map(i=>choice(tabs[i].textContent,()=>show(i),i===tab));
-  const actions=[choice('Arrange meters',()=>{close();send({meters:true})})];
+  const actions=alone?[]:[choice('Arrange meters',()=>{close();send({meters:true})})];
   for(const node of pages[tab].children){
    if(node.hidden)continue;
    if(node.id==='bounds'){
@@ -231,6 +242,7 @@ const controls=(()=>{
   const setup=page('Analysis'),freq=page('Range'),display=page('Display'),field=page('Stereo image'),shape=page('Trail'),wave=page('Waveform'),levels=page('Levels'),loud=page('Loudness'),art=page('Visual');
   const gram=page('Spectrogram'),vu=page('VU'),scope=page('Scope'),dynamics=page('PSR / PLR');
   const tone=page('Tonal Balance'),listen=page('Listen'),eq=page('EQ'),bands=page('Low · Mid · High'),forms=page('Shape');
+  relevant(option(forms,'Strong notes',[[3,'By color'],[2,'All'],[1,'Loudest only'],[0,'Off']],strongMode,v=>change('strong',{...state.strong,[lookID()]:v})),()=>openKind==='spec');
   row(forms,'Shape',shapePick);pickers.push(syncShapes);
   audition.setup(tone,listen,eq,option,button,relevant);
   const definition=document.createElement('p');
@@ -301,12 +313,13 @@ const controls=(()=>{
   select(vu,'0 VU','vuRef',[-20,-18,-14,-12,-10,-8].map(v=>[v,v+' dBFS']));
   select(scope,'Time span','scopeMS',[1,2,5,10,15,20].map(v=>[v,v+' ms']));
   for(const kind of ['history','gram','scope','vu','corr','dynamics','tone','bands']){
-   const b=gear(kind,'studioGear-'+kind);b.hidden=true;$('studio').append(b);gears.set(kind,b)
+   const b=gear(kind,'studioGear-'+kind);b.hidden=true;$('studio').append(b);gears.set(kind,b);wide(kind,b)
   }
   for(const [kind,key] of Object.entries(meterByKind)){
-   const ordinary=gear(kind,'gear-'+kind);$(key).querySelector('.line').append(ordinary);
+   const ordinary=gear(kind,'gear-'+kind);$(key).querySelector('.line').append(ordinary);wide(kind,ordinary);
+   const name=$(key).querySelector('.line .name');if(name)names.observe(name);
    audition.add(kind,ordinary,false,button,toggle);
-   const b=gear(kind,'studioGear-'+kind);$('studio').append(b);gears.set(kind,b);audition.add(kind,b,true,button,toggle)
+   const b=gear(kind,'studioGear-'+kind);$('studio').append(b);gears.set(kind,b);wide(kind,b);audition.add(kind,b,true,button,toggle)
   }
 
   $('scaleBtn').onclick=opens('spec',2);
@@ -343,7 +356,7 @@ const controls=(()=>{
    b.setAttribute('aria-pressed',state.precise)
   }
   if(panel.hidden)return;
-  advanced.hidden=bar||!meterByKind[openKind];advanced.textContent=document.body.dataset.detail?'Collapse':'Expand';
+  advanced.hidden=bar||alone||!meterByKind[openKind];advanced.textContent=document.body.dataset.detail?'Collapse':'Expand';
   restore.hidden=openKind!=='spec'||!hasPrevious();if(!restore.hidden)restore.textContent='Restore · '+previousLabel();
   for(const refresh of pickers)refresh();schedulePanel()
  }

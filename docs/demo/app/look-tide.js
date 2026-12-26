@@ -104,15 +104,20 @@ design(7,(tinge,itself)=>{
      // The foam hangs into the water in small scallops.
      const skin=at(1,0);c.beginPath();c.moveTo(...skin[0]);
      for(let i=1;i<n;i++)c.quadraticCurveTo((skin[i-1][0]+skin[i][0])/2,(skin[i-1][1]+skin[i][1])/2+(m?2.5:3+3.5*rnd(i)),...skin[i]);
-     foot();c.fillStyle=k.sea[0];c.fill();
+     foot();
+     if(z.lit){c.globalCompositeOperation='destination-out';c.fill();c.globalCompositeOperation='source-over'} // a strong note lights the foam, not the water under it
+     else{
+     c.fillStyle=k.sea[0];c.fill();
      [[.74,.35],[.5,.7],[.27,1]].forEach(([s,o],i)=>{c.beginPath();smooth(c,at(s,o));foot();c.fillStyle=k.sea[i+1];c.fill()});
      c.beginPath();for(const [s,o] of m?[[.87,.2],[.62,.5],[.38,.85]]:[[.87,.2],[.62,.52],[.38,.85],[.15,1]]){const q=at(s,o);c.moveTo(...q[0]);smooth(c,q)}
-     c.strokeStyle=k.cut;c.globalAlpha=p.light?.85:.5;c.lineWidth=m?.8:1;c.stroke();c.globalAlpha=1;
+     c.strokeStyle=k.cut;c.globalAlpha=p.light?.85:.5;c.lineWidth=m?.8:1;c.stroke();c.globalAlpha=1
+     }
      p.stroke(pts,z.paint||k.line,m?1.2:1.6)
     }
     if(z.other){p.stroke(z.other,p.bg,3.6,.8);p.stroke(z.other,p.hot,1.6)}
-    if(z.top){p.disc(...z.top,m?4.2:6.4,p.bg);sun(p,...z.top,m?3:5)}
-   }
+   },
+   // On the pale foam a pale sun does not show.
+   sign(p,{at:[x,y],alone}){const r=(p.mini?3.4:5)+(alone?1.4:0);p.disc(x,y,r+1.6,p.bg);p.disc(x,y,r,hue(p).sun)}
   },
   space:{ring:false,rim:.07,mark:.8,
    still(p,g){

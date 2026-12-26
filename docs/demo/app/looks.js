@@ -13,16 +13,30 @@ const dress=(id,a)=>{
  const key=[id,side,a].join();if(!dressed.has(key))dressed.set(key,bake(r,dyer(r.main||own,a)));
  return dressed.get(key)
 };
+// The look in the one colour of the strong notes: whatever has a hue takes that of `hot` and keeps its light and shade.
+// A dark gold is brown: on a dark ground its middle tones are lifted.
+const glowing=(id,hot)=>{
+ const key=['hot',id,hot].join(),r=recipes[id];if(!r)return looks[id];
+ if(!dressed.has(key)){const [,much,h]=lch(hot),gold=!state.light&&h>.85&&h<1.95?.5:0;dressed.set(key,bake(r,v=>{const [l,C]=lch(v);return C<.03?v:hexLCH(l+gold*fit((l-.4)/.2)*(1-l),much,h)+v.slice(7)}))}
+ return dressed.get(key)
+};
 // What a look draws with: the canvas it is on, the skin's inks for this ground, and a few tools.
 // Units are points. Everything that stands still belongs in `still`, `sheet` or `sprite`.
 const pen=(()=>{
- const p={c:null,mini:false,type:{},past:''},keep=new Map();let kept=0;
+ const p={c:null,mini:false,type:{},past:'',heft:1,frame:0},keep=new Map();let kept=0;
  // Point the pen at another canvas for a moment.
  p.on=(c,paint)=>{const was=p.c;p.c=c;try{return paint(c)}finally{p.c=was}};
  p.inks=()=>{
   const t=skinTone();
   Object.assign(p,{skin:lookID(),bg:t.bg,ink:t.ink,sub:t.sub,line:t.line,a:t.a,b:t.b,hot:t.hot,tones:t.ramp,light:state.light,type:looks[lookID()].type});
-  p.tag=[p.skin,p.light,p.mini,tint].join()
+  p.tag=[p.skin,p.light,p.mini,tint,bar].join()
+ };
+ // The inks of the strong notes for as long as `paint` runs: the hot colour, never a pale one, and thin lines bolder.
+ // Another tag and past keep its pictures and films apart from those of the drawing below.
+ p.hotter=paint=>{
+  const {a,b,hot,tones,tag,past}=p,[l,C,h]=lch(hot),lit=C<.12?hexLCH(l,.13,h):hot;
+  Object.assign(p,{a:lit,hot:lit,b:mixRGB(lit,p.bg,.3),tones:[.45,.6,.75,.9,1].map(k=>mixRGB(p.bg,lit,k)),tag:tag+',hot',past:past+'hot',heft:1.6});
+  try{paint()}finally{Object.assign(p,{a,b,hot,tones,tag,past,heft:1})}
  };
  // No red, orange or crimson, for a drawing with rays (shapes.js).
  p.cooled=()=>{
@@ -50,17 +64,19 @@ const pen=(()=>{
   if(solid)fill(g,x-2,y-2,w+4,h+4,p.bg);
   paint(g)
  }),0,0,solid);
- // A picture painted once at the size it is shown, to be copied many times or used as a paint.
+ // A picture painted once at the size it is shown, to be copied many times or used as a paint. While something grows,
+ // `grain` holds the pixels to the point of its full size, so one picture serves all the way.
  function stored(name,w,h,paint){
-  const d=p.c.getTransform().a,key=[p.tag,name,w,h,d].join();let s=keep.get(key);
+  const d=p.grain||p.c.getTransform().a,key=[p.tag,name,w,h,d].join();let s=keep.get(key);
   if(s)keep.delete(key);
   else{
    const el=document.createElement('canvas'),px=v=>Math.max(1,Math.ceil(v*d-1e-6));el.width=px(w);el.height=px(h);
    const g=el.getContext('2d');g.scale(el.width/w,el.height/h);g.lineCap=g.lineJoin='round';
    p.on(g,()=>paint(g,w,h));s={el,d,spots:new Map()};kept+=el.width*el.height
   }
-  keep.set(key,s);
-  for(const [old,q] of keep){if(kept<=9e6||q===s)break;kept-=q.el.width*q.el.height;keep.delete(old)}
+  s.frame=p.frame;keep.set(key,s);
+  // What this frame or the one before it needed stays, however much that is. A large meter takes more than a window of small ones.
+  for(const [old,q] of keep){if(kept<=9e6||q.frame>=p.frame-1)break;kept-=q.el.width*q.el.height;q.el.width=0;keep.delete(old)}
   return s
  }
  p.forget=()=>{for(const s of keep.values())s.el.width=0;keep.clear();kept=0};
@@ -88,10 +104,11 @@ const pen=(()=>{
   if(!(r>0))return;const c=p.c;c.globalAlpha=al;c.beginPath();c.arc(x,y,r,from,to);c.lineWidth=w;c.strokeStyle=col;c.stroke();c.globalAlpha=1
  };
  p.trace=(pts,move=true)=>{const c=p.c;for(let i=0;i<pts.length;i++)i||!move?c.lineTo(pts[i][0],pts[i][1]):c.moveTo(pts[0][0],pts[0][1])};
- p.stroke=(pts,col,w=1,al=1)=>{if(!pts.length)return;const c=p.c;c.globalAlpha=al;strokePts(c,pts,col,w);c.globalAlpha=1};
+ p.stroke=(pts,col,w=1,al=1)=>{if(!pts.length)return;const c=p.c;c.globalAlpha=al;strokePts(c,pts,col,w*p.heft);c.globalAlpha=1};
  // The measured line in n columns. Each keeps the loudest point it covers: {x, w, y, mid}, and at, its place.
+ // `p.cut` holds them until the next drawing. Columns made of rows say in `p.row(y)` where the last whole row above y ends.
  p.columns=(pts,b,n)=>{
-  const N=pts.length,out=[];n=Math.max(1,Math.min(N,Math.round(n)));
+  const N=pts.length,out=p.cut=[];p.row=null;n=Math.max(1,Math.min(N,Math.round(n)));
   let left=b.x;
   for(let k=0;k<n;k++){
    const i0=Math.floor(N*k/n),i1=Math.floor(N*(k+1)/n);let top=i0;
@@ -109,7 +126,7 @@ const pen=(()=>{
    for(let j=Math.max(0,i-reach);j<=Math.min(q.length-1,i+reach);j++){const k=reach+1-Math.abs(i-j);sum+=q[j].y*k;w+=k}
    out.push([q[i].mid,sum/w])
   }
-  out[0][0]=b.x;out[out.length-1][0]=b.x+b.w;return out
+  p.cut=null;out[0][0]=b.x;out[out.length-1][0]=b.x+b.w;return out
  };
  // The outline of a reading for each of the 181 directions, radius 0 to 1. Empty directions stay empty.
  p.outline=(g,live,inner=0,scale=1)=>{

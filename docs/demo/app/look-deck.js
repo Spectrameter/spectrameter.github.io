@@ -71,13 +71,13 @@ design(13,(tinge,itself)=>{
      const top=y=>b.y+q.pitch*floor((y-b.y)/q.pitch+.001),cut=p.columns(pts,b,q.n);
      c.beginPath();cut.forEach((v,i)=>{if(end-v.y>1)c.rect(b.x+q.w*i,top(v.y),q.w,end-top(v.y))});
      // The lamp that stays up in every column is the held peak.
-     if(z.hold)p.columns(z.hold[0],b,q.n).forEach((v,i)=>{if(end-v.y>1&&top(v.y)<top(cut[i].y))c.rect(b.x+q.w*i,top(v.y),q.w,q.pitch)});
-     c.fillStyle=p.sheet('lamps',b.x,b.y,b.w,b.h,g=>cellsOf(b,q).forEach(([x,y,w,h])=>p.box(x,y,w,h,lamp(p,1-(y+h/2)/b.h),1.4)),'no-repeat');c.fill();
+     if(z.hold)p.columns(z.hold[0],b,q.n).forEach((v,i)=>{if(end-v.y>1&&top(v.y)<top(cut[i].y))c.rect(b.x+q.w*i,top(v.y),q.w,q.pitch)});p.cut=cut;p.row=y=>b.y+q.pitch*floor((y-b.y)/q.pitch+.01);
+     c.fillStyle=p.sheet('lamps',b.x,b.y,b.w,b.h,g=>cellsOf(b,q).forEach(([x,y,w,h])=>p.box(x,y,w,h,lamp(p,z.lit?1:1-(y+h/2)/b.h),1.4)),'no-repeat');c.fill();
      p.stroke(pts,p.bg,p.mini?2.6:3.4,.6);p.stroke(pts,z.paint&&state.colorScale===2?z.paint:p.ink,p.mini?1.1:1.35)
     }
     if(z.other){p.stroke(z.other,p.bg,3.6,.7);p.stroke(z.other,p.b,1.5)}
-    if(z.top){const [x,y]=z.top,d=p.mini?3.5:4.5;p.box(x-d,y-d,2*d,2*d,p.bg,1.5);p.box(x-d+1,y-d+1,2*d-2,2*d-2,p.ink,1)}
-   }
+   },
+   sign(p,{at:[x,y],alone}){const d=(p.mini?3.5:4.5)+(alone?1.5:0);p.box(x-d,y-d,2*d,2*d,p.bg,1.5);p.box(x-d+1,y-d+1,2*d-2,2*d-2,p.ink,1)}
   },
   space:{ring:false,rim:.045,mark:.78,
    still(p,g){

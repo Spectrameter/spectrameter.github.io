@@ -56,12 +56,12 @@ looks[12]=(()=>{
      // The first and the last are as wide as the plot has room, so none is cut at its edge.
      p.columns(pts,b,cmp(b.w/(m?9:13),14,90)).forEach((q,i)=>{if(end-q.y>1)row[i%2].push([q.mid,end,q.at,q.y,min(q.w*2.2,2*(q.mid-b.x),2*(b.x+b.w-q.mid))])});
      petals(p,row[1],p.ladder('spec',b,.5),p.ladder('spec',b,.76),1,.3);
-     petals(p,row[0],lit,shade,1,.3);
+     petals(p,row[0],lit,shade,1,.3);p.cut=null; // crystals are no columns
      p.stroke(pts,z.paint||p.ink,m?1.1:1.35)
     }
     if(z.other){p.stroke(z.other,p.bg,3.4,.7);p.stroke(z.other,p.hot,1.5)}
-    if(z.top)star(p,...z.top,m?6:9,p.ink)
-   }
+   },
+   sign(p,{at,alone}){star(p,...at,(p.mini?6:9)+(alone?3:0),p.ink)}
   },
   space:{ring:true,rim:.075,mark:.98,
    half:{rim:.15,

@@ -17,6 +17,7 @@ design(14,(tinge,itself)=>{
  };
  const mist=p=>p.light?mixRGB(p.bg,tinge('#ffffff'),.35):thin(p,p.tones[1],.2);
  const silk=p=>p.light?mixRGB(p.bg,tinge('#ffffff'),.55):thin(p,p.tones[1],.15);
+ const sunR=b=>cmp(b.h*.17,9,40);
  const sunny=p=>p.light?p.hot:mixRGB(p.tones[3],p.bg,.08);
  // A paint that runs from a ridge's own tone at u0 of a box down into the mist at u1.
  const slope=(p,name,b,top,foot,u0,u1)=>p.tile(['slope',name].join(),b.x,b.y,4,b.h,(g,w,h)=>{const v=g.createLinearGradient(0,h*u0,0,h*u1);v.addColorStop(0,top);v.addColorStop(.35,mixRGB(top,foot,.22));v.addColorStop(1,foot);fill(g,0,0,w,h,v)});
@@ -77,12 +78,13 @@ design(14,(tinge,itself)=>{
    p.text(v,x,y,size,p.ink,'left','title')
   },
   freq:{
-   still(p,{b,end,xs,ys}){rules(p,b,ys.map(q=>q.y));for(const q of xs)stone(p,q.x,end+1)},
+   // The sun has its place in the sky. Where the loudest peak is shown alone it stands behind that: its middle is the peak,
+   // or as high as it can stand whole.
+   still(p,{b,end,xs,ys,strong}){if(strong!==1)p.disc(b.x+b.w*.8,b.y+max(b.h*.2,sunR(b)),sunR(b),sunny(p));rules(p,b,ys.map(q=>q.y));for(const q of xs)stone(p,q.x,end+1)},
    live(p,z){
     const {b,end,pts}=z,m=p.mini,c=p.c;
     if(pts){
-     // The sun stands behind the loudest peak: its middle is the peak, or as high as it can stand whole.
-     if(z.top){const R=cmp(b.h*.17,9,40);p.disc(cmp(z.top[0],b.x+R,b.x+b.w-R),max(z.top[1],b.y+R),R,sunny(p))}
+     if(z.top){const R=sunR(b);p.disc(cmp(z.top[0],b.x+R,b.x+b.w-R),max(z.top[1],b.y+R),R,sunny(p))}
      const M=mist(p),range=(q,paint)=>{c.beginPath();c.moveTo(b.x,end);flow(c,q);c.lineTo(b.x+b.w,end);c.closePath();c.fillStyle=paint;c.fill()};
      // The mean of what lies in each stretch, so that single tones do not lift the hills above the floor between them.
      const n=cmp(round(b.w/16),14,44),sum=new Float32Array(n),L=pts.length;for(let k=0,i=0;k<n;k++){const from=i,to=round(L*(k+1)/n);let v=0;for(;i<to;i++)v+=pts[i][1];sum[k]=v/max(1,to-from)}
@@ -103,7 +105,9 @@ design(14,(tinge,itself)=>{
      c.strokeStyle=z.paint||p.ink;c.lineWidth=m?1.05:1.3;c.stroke(line)
     }
     if(z.other){p.stroke(z.other,p.bg,3.4,.7);p.stroke(z.other,p.b,1.5)}
-   }
+   },
+   // Moss dots on a peak, as a brush sets them.
+   sign(p,{at:[x,y],alone}){if(!alone){const r=p.mini?2:3;p.disc(x,y-r*2.1,r,p.hot);p.disc(x-r*1.5,y-r*.2,r*.8,p.hot);p.disc(x+r*1.6,y,r*.7,p.hot)}}
   },
   space:{ring:false,get rim(){return state.scope===1?.1:.045},mark:.86,
    still(p,g){

@@ -24,9 +24,11 @@ const themeInks=new Map();
 const state={rate:0,window:0,response:1,sensitivity:2,target:-14,rmsTime:300,colorScale:1,hotDB:-18,scope:0,depth:false,trail:9,band:0,display:2,relative:true,gate:-65,detector:1,
  polarRevision:3,peakField:false,peakTrail:4,fftField:false,styled:false,rays:false,linkDots:false,half:false,mode:0,avgMS:100,peakMS:500,previousAnalysis:{},panelSizes:{},places:{},face:0,floor:-84,precise:false,hold:false,primary:0,span:4,visual:1,level:0,fx:2,
  lowerHz:20,upperHz:20000,tickHz:0,linear:false,channel:0,bands:0,fft:8192,
- scopeMS:5,vuRef:-18,waterfall:false,showTarget:false,globalDrop:-1,colors:{},shapes:{},drop:Array(dropSlots).fill(-1)};
+ scopeMS:5,vuRef:-18,waterfall:false,showTarget:false,globalDrop:-1,colors:{},shapes:{},strong:{},drop:Array(dropSlots).fill(-1)};
 const defaults=Object.keys(state);
 const send=body=>window.webkit.messageHandlers.scope.postMessage(body);
+// One meter in a window of its own (AfterglowView.only). A `bare` one has its buttons in the window.
+const alone=document.documentElement.classList.contains('alone'),bareWindow=document.documentElement.classList.contains('bare');
 const goalOptions=[0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-16,-18,-20,-23,-24,-27,-32];
 function setGoal(value){
  if(value!==1)state.target=value;
@@ -333,6 +335,7 @@ function flow(){
 function paint(){
  lastPaintAt=performance.now();
  if(tick<0)return;
+ pen.frame++;
  themeDirty=false;
  if(editions.visible())return editions.paint();
  measurePlots();
@@ -363,11 +366,11 @@ document.addEventListener('visibilitychange',updateFlight);
 let lastGalleryChange=-Infinity,browsing=0;
 let setup=[];
 function configure(values){
+ if(!alone&&String(values)!==String(setup))audition.stop(); // the same values come once more with a choice of the other page
  if([0,1,7].some(i=>values[i]!==setup?.[i]))dropPlates(); // stills of a skin that is no longer shown
  setup=values;
  let [k,v,l,strip,power,depth=100,order='',dye=0,guide,goal,brightness=-1,shape=0]=values;
  if(l===2&&!strip)order=''; // the immersive view is the visual alone
- audition.stop();
  if(typeof guide==='boolean'){
   state.showTarget=guide;
   if(guide&&Number.isFinite(goal))state.target=goal
@@ -416,7 +419,7 @@ function configure(values){
 }
 function waveTitle(){
  const view=editions.custom()?1:state.visual;
- const brief=bar&&innerWidth<1000;
+ const brief=bar&&innerWidth<1300;
  setText('visName',(brief?['3D','Wave','Gram']:names)[view]+' ⌄');
  $('visName').title=names[view]
 }
@@ -475,7 +478,8 @@ function escapeView(){
  if(previewing){stopPreview();return}
  if(!$('settings').hidden)hide();
  else if(document.body.dataset.detail)openMeter('');
- else if(solo)expand()
+ else if(solo)expand();
+ else send({enlarge:''}) // the large window
 }
 function popup(el,id){
  if(window.nativeInspector)id=({target:'loud',span:'vis',drop:'art'})[id]||id;

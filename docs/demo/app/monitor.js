@@ -95,6 +95,15 @@ const audition=(()=>{
   if($('spTip'))$('spTip').hidden=true;
   redraw();controls.sync();queuePaint()
  }
+ // A bar and the large window of its meter have one filter (BoardTools.swift). The other page turned it: only show it.
+ function follow(o){
+  const was=[filter,soloBand,slope].join(),i=types.indexOf(o.listen);
+  clearTimeout(deferred);deferred=0;dragID=null;
+  filter=Math.max(0,i);soloBand=o.listen==='band'?o.index+1:0;
+  if(filter){frequency=o.cutoff;({res,slope,rate,depth,env}=o)}else{layer.hidden=true;lastCurve=''}
+  if(was!==[filter,soloBand,slope].join()){sync();controls.sync();queuePaint()}
+  if(!drawing)drawing=requestAnimationFrame(()=>{drawing=0;redraw()})
+ }
  function add(kind,gear,studio,button,toggle){
   if(kind!=='spec'&&kind!=='field')return;
   const wrap=document.createElement('div');
@@ -143,7 +152,7 @@ const audition=(()=>{
   for(const [id,el] of bars){
    if(!id.startsWith('studio'))continue;
    const gear=$(id);el.hidden=gear.hidden;el.style.left=gear.style.left;el.style.top=gear.style.top;
-   if(gear.hidden&&((id.endsWith('field')&&soloBand)||(id.endsWith('spec')&&filter)))stop()
+   if(gear.hidden&&((id.endsWith('field')&&soloBand)||(id.endsWith('spec')&&filter))){if(alone){axis=null;layer.hidden=true}else stop()}
   }
  }
  function setup(tone,band,eq,option,button,relevant){
@@ -203,7 +212,7 @@ const audition=(()=>{
   }
   window.addEventListener('resize',()=>{plotRect=null;lastCurve=''});
   window.addEventListener('blur',release);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!alone)stop()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stop())e.stopImmediatePropagation()},true)
  }
  // Static transfer curve at the base cutoff. The DSP applies LFO/Env
@@ -289,5 +298,5 @@ const audition=(()=>{
  function data(s){
   reading=s?new Float32Array(Uint8Array.from(atob(s),v=>v.charCodeAt(0)).buffer):null
  }
- return {add,setup,sync,place,draw,open,clear,stop,target,data,get armed(){return !!filter},get held(){return dragID!=null},get band(){return soloBand},get info(){return targetInfo},get reading(){return reading}}
+ return {add,setup,sync,place,draw,open,clear,stop,follow,target,data,get armed(){return !!filter},get held(){return dragID!=null},get band(){return soloBand},get info(){return targetInfo},get reading(){return reading}}
 })();

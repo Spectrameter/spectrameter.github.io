@@ -66,8 +66,8 @@ looks[17]=(()=>{
      p.stroke(pts,paint||p.ink,m?1:1.15)
     }
     if(z.other)p.stroke(z.other,p.hot,1.15);
-    if(z.top){const [x,y]=z.top,r=m?3:4.4;p.line2(x,y+r,x,end,p.ink,.8,.7);ring(p,x,y,r,p.ink,1.3)}
-   }
+   },
+   sign(p,{at:[x,y],end,alone}){const r=p.mini?3:4.4;if(alone)p.line2(x,y+r,x,end,p.ink,.8,.7);ring(p,x,y,r,p.ink,1.3)}
   },
   space:{ring:true,rim:.07,mark:.76,
    half:{rim:.05,

@@ -287,17 +287,23 @@ design(9,(tinge,itself)=>{
        for(let j=far;j<top;j++)px[j*W+k]=back[k];
        for(let j=top;j<H;j++)px[j*W+k]=j===top||j<side||p.light&&doors[k]?edge:wall[j*W+k]
       }
-      const own=z.paint?dye(z.paint,[p.tag,W,H,b.x-x0,b.y-T].join(),W,H,c=>{c.setTransform(1/U,0,0,1/U,-x0/U,-T/U);fill(c,x0,T,W*U,H*U,z.paint)}):abgr(p.light?p.hot:p.a);
+      const own=z.lit?abgr(z.paint):z.paint?dye(z.paint,[p.tag,W,H,b.x-x0,b.y-T].join(),W,H,c=>{c.setTransform(1/U,0,0,1/U,-x0/U,-T/U);fill(c,x0,T,W*U,H*U,z.paint)}):abgr(p.light?p.hot:p.a);
       plot(px,W,H,ys,halo,0,-1);plot(px,W,H,ys,halo,0,1);plot(px,W,H,ys,own)
      }
      if(z.hold)for(const h of z.hold){const ink=abgr(p.sub);line(h).forEach((y,k)=>{if(k%3===0&&y>=0)px[y*W+k]=ink})}
      if(z.other){const ys=line(z.other);plot(px,W,H,ys,abgr(p.bg),0,1);plot(px,W,H,ys,abgr(p.light&&!z.paint?p.b:K.red))}
     });
-    if(z.top){
-     const X=q.fx(z.top[0]),Y=q.fy(z.top[1]),f=pic(p,q,'flag',{p:p.ink,r:K.red});
-     if(Y-f.h>=b.y-U)c.drawImage(f.img,X,Y-f.h,f.w,f.h);
-     else fill(c,X-U,Y-U,3*U,3*U,K.red)
-    }
+   },
+   whole:true,
+   // The house under the peak lights up.
+   lit(p,z,x){
+    const q=on(p,z),X=q.nx(z.b.x),k=(q.fx(x)-X)/q.U;let i=0;p.row=q.fy;
+    for(const h of town(q,z.b,p.mini)){if(i+h.w>k)return [X+i*q.U,X+(i+h.w)*q.U];i+=h.w}
+   },
+   sign(p,z){
+    const q=on(p,z),U=q.U,X=q.fx(z.at[0]),Y=q.fy(z.at[1]),{red}=kit(p),f=pic(p,q,'flag',{p:p.ink,r:red});
+    if(Y-f.h>=z.b.y-U)p.c.drawImage(f.img,X,Y-f.h,f.w,f.h);
+    else fill(p.c,X-U,Y-U,3*U,3*U,red)
    }
   },
   space:{ring:true,rim:.05,mark:.8,

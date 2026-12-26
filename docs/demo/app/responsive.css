@@ -177,11 +177,11 @@ body[data-skin=blocks] #unit.strip #freq .modes button {min-height:23px}
                         minmax(110px,1fr) minmax(159px,1.05fr) minmax(96px,.69fr);
  }
  body #unit.strip main :is(#freq,#space,#flow){padding-inline:5px!important}
- body #unit.strip main :is(#freq,#space,#flow) > .line{padding-right:25px!important;gap:0!important}
+ body #unit.strip main :is(#freq,#space,#flow) > .line{padding-right:47px!important;gap:0!important}
  body #unit.strip main :is(#freq,#space,#flow) > .line .moduleGear{right:0}
 
  body #unit.strip main #vol, body #unit.strip main #loud {padding-inline:6px!important}
- body #unit.strip main #vol > .line {padding-right:26px!important;gap:0!important}
+ body #unit.strip main #vol > .line {padding-right:48px!important;gap:0!important}
  body #unit.strip main #vol > .line .moduleGear {right:0}
 }
 @container (max-width:355px) {
@@ -259,9 +259,11 @@ body[data-skin=liquid] #unit:not(.strip) main section {box-shadow:0 1px 2px #173
 body #studio.custom:not(.mini){width:100vw!important;height:100vh!important;margin:0}
 
 /* Reserve fixed hit areas even when a narrow bar collapses its captions. */
-body #unit.strip main #freq > .line {padding-right:60px!important}
-body #unit.strip main #space > .line {padding-right:96px!important}
-body #unit.strip main #space .listenTools {right:30px}
+/* A cell of the narrowest bars is no wider than these. There the padding stops at its edge, and one button of the imager is left. */
+body #unit.strip main #space > .line {padding-right:min(118px,100%)!important}
+body #unit.strip main #space > .line:has(.halfRing:not([hidden])) {padding-right:min(137px,100%)!important}
+body #unit.strip main #space .listenTools {right:52px}
+@container (max-width:0px){body #unit.strip main #space .line .listenTools button:not(.monitorSwitch){display:none!important}}
 body #unit.strip main #space .listenTools button {width:18px!important;height:22px!important}
 body #unit.strip main #space .listenTools button.monitorSwitch {width:24px!important}
 @container (max-width:62px){

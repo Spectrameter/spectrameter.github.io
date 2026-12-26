@@ -38,7 +38,7 @@ body #unit:is(.strip,:not(.strip)) main #freq > .line{
  display:flex!important;align-items:center;container-type:inline-size;
  padding-right:34px!important;gap:6px!important
 }
-body #unit.strip main #freq > .line{padding-right:33px!important}
+body #unit.strip main #freq > .line{padding-right:55px!important}
 body #unit main #freq .line #tools-gear-spec{
  position:static;transform:none;flex:none;margin-left:auto;align-self:center
 }
@@ -64,7 +64,7 @@ body #unit main #freq .line .listenTools .eqModes button[aria-pressed=true]{
 @container (max-width:122px){
  body #unit main #freq .line .listenTools .eqModes{display:none}
 }
-@container (min-width:95px) and (max-width:122px){
+@container (min-width:72px) and (max-width:122px){
  body #unit main #freq .line .listenTools .eqModes{display:flex;gap:1px}
  body #unit main #freq .line .listenTools .eqModes button:nth-child(n){width:17px!important}
  body #unit main #freq .line .listenTools button.monitorSwitch{width:22px!important}
@@ -113,12 +113,12 @@ body #unit main #freq .listenTools .slopes button.slopeChoice[data-slope="0"]{di
 @container (max-width:160px){
  body #unit main #freq .line .listenTools .eqModes button:nth-child(n){width:20px!important}
 }
-@container (min-width:95px) and (max-width:142px){
+@container (min-width:72px) and (max-width:142px){
  body #unit main #freq .line .listenTools button.monitorSwitch{display:none!important}
  body #unit main #freq .line .listenTools .eqModes button:nth-child(n){width:17px!important}
  body #unit main #freq .line .listenTools .eqModes{display:flex;gap:1px}
  body #unit main #freq .line .listenTools .slopes{margin:0}
 }
-@container (max-width:53px){
+@container (max-width:94px){
  body #unit main #freq .listenTools .slopes{display:none}
 }

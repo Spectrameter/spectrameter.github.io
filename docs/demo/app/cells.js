@@ -2,7 +2,7 @@
 // One function per meter: it reads the measurement, finds the places in its box and hands both to the
 // look of the skin. No shape is drawn here. A `bare` cell sits in a frame of the page that names it already.
 const cells=(()=>{
- const {min,max,floor,hypot,PI}=Math,p=pen,fl=v=>v==null?'—':num(v),signed=v=>Number.isFinite(v)?(v>=0?'+':'')+num(v,2):'—';
+ const {min,max,floor,round,hypot,PI}=Math,p=pen,fl=v=>v==null?'—':num(v),signed=v=>Number.isFinite(v)?(v>=0?'+':'')+num(v,2):'—';
  let L=null,k=1,plainly=false; // the look that is on, how many units of the board make a point of the page, and a picture without names and scales
  // The half circle runs from out of phase over L, mono and R. A look with a full ring doubles each angle.
  const turns=Array.from({length:181},(_,i)=>[Math.sin((i-90)*Math.PI/90),-Math.cos((i-90)*Math.PI/90)]);
@@ -12,9 +12,49 @@ const cells=(()=>{
  }
  const title=(s,v)=>plainly||L.title(p,v,s.x+(p.mini?10:16),s.y+(p.mini?13:19),p.mini?10.5:12);
  const note=(v,x,y,align='left',col=p.sub,size=p.mini?10:11)=>plainly||p.text(v,x,y,size,col,align);
+ // In a bar one more button stands beside the gear (meter-controls.js), so a title row ends that much earlier.
+ const spare=()=>bar?22:0;
+ // A reading at the right end of a title row, `seat` from the edge. Where it would touch the title it stays away.
+ const aside=(s,name,v,seat)=>{const m=p.mini,end=s.x+s.w-seat-spare();if(end-p.wide(v,m?10:11)-6>s.x+(m?10:16)+p.wide(name,m?10.5:12,'title'))note(v,end,s.y+(m?13:19),'right')};
  // What is read under the pointer, on a plate of its own: the graph runs on behind it.
  const plate=(v,x,y,wide)=>{const c=p.c;c.fillStyle=p.bg;c.globalAlpha=.92;c.fillRect(x,y,wide,20);c.strokeStyle=p.sub;c.lineWidth=1;c.globalAlpha=.6;c.strokeRect(x+.5,y+.5,wide-1,19);c.globalAlpha=1;note(v,x+wide/2,y+10,'center',p.ink,11.5)};
 
+ // The strong notes by colour: the same drawing once more in the hot colour, seen through a mask that lets the peak of
+ // each note shine and fades below it. Columns are lit from their top down to one depth for the whole note, the stronger the
+ // note the deeper, and by whole rows where they have rows. It hangs on the remembered level, so it stands still while the
+ // column plays. A look can also name the stretch that is one column to it.
+ const veil=document.createElement('canvas'),mask=document.createElement('canvas');let shine=null,sink=null;
+ function glow(s,b,z,notes,N,seat){
+  const c=p.c,m=c.getTransform(),{cut}=p,x0=floor(b.x*m.a+m.e),y0=floor(b.y*m.d+m.f),W=Math.ceil(b.w*m.a)+1,H=Math.ceil(b.h*m.d)+1,g=veil.getContext('2d'),h=mask.getContext('2d');
+  const px=x=>x*m.a+m.e-x0,at=i=>px(b.x+b.w*i/N),deep=max(16,-13/state.floor*b.h)*m.d;let top=H,foot=0;
+  for(const q of [veil,mask]){if(q.width<W)q.width=W;if(q.height<H)q.height=H}
+  if(!shine){
+   shine=h.createRadialGradient(0,0,0,0,0,1);sink=h.createLinearGradient(0,0,0,1);
+   for(const v of [shine,sink]){v.addColorStop(.5,'#000');v.addColorStop(1,'#0000')}
+  }
+  h.setTransform(1,0,0,1,0,0);h.clearRect(0,0,W,H);
+  const lay=(x,y,w,t,al)=>{h.globalAlpha=al;h.fillRect(x,y,w,t)},open=(y,t)=>{top=min(top,y);foot=max(foot,y+t)};
+  for(const q of notes){
+   const [x,y]=seat(q.i),own=L.freq.lit?.(p,z,x);
+   if(own||cut){
+    const loud=z.Y(q.v),strip=(l,r,u)=>{
+     const deep=(z.end-loud)*u*.5,Y=loud*m.d+m.f-y0;l=round(px(l));r=round(px(r));
+     if(p.row){const foot=max(0,round(p.row(loud+deep)*m.d+m.f-y0));h.setTransform(1,0,0,1,0,0);h.fillStyle='#000';lay(l,0,r-l,foot,1);open(0,foot);return}
+     const t=max(1,deep*1.5*m.d);h.setTransform(1,0,0,t,0,Y);h.fillStyle=sink;lay(l,-Y/t,r-l,Y/t+1,min(1,u*4));open(0,Y+t)
+    };
+    if(own)strip(...own,q.u);
+    else for(let n=cut.length,u=q.from/N*n,v=q.to/N*n,k=floor(u);k<v&&k<n;k++)strip(b.x+b.w*k/n,b.x+b.w*(k+1)/n,q.u*(k===floor(q.i/N*n)?1:fit(min(v,k+1)-max(u,k))))
+   }else{
+    const X=px(x),Y=y*m.d+m.f-y0,l=(X-at(q.from))*1.3+6*m.a,r=(at(q.to)-X)*1.3+6*m.a;h.fillStyle=shine;
+    h.setTransform(l,0,0,deep,X,Y);lay(-1,-1,1,2,q.u);h.setTransform(r,0,0,deep,X,Y);lay(0,-1,1,2,q.u);open(Y-deep,2*deep)
+   }
+  }
+  top=max(0,floor(top));foot=min(H,Math.ceil(foot));if(foot<=top)return;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.save();g.setTransform(m.a,0,0,m.d,m.e-x0,m.f-y0);g.lineCap=g.lineJoin='round';
+  p.on(g,()=>p.hotter(()=>shapes.hot(s.sample).live(p,{...z,paint:p.hot,other:null,hold:null,top:null,lit:true})));
+  g.restore();g.globalCompositeOperation='destination-in';g.drawImage(mask,0,top,W,foot-top,0,top,W,foot-top);g.globalCompositeOperation='source-over';
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(veil,0,top,W,foot-top,x0,y0+top,W,foot-top);c.restore()
+ }
  function freq(s){
   const {x,y,w,h,bare,hover}=s,m=p.mini,c=p.c,n=s.n??tick,f=frames[n];
   const pad=m?8:19,b={x:x+(m?29:46),y:y+(bare?12:m?28:42)};
@@ -23,10 +63,10 @@ const cells=(()=>{
   if(!s.sample)updateSpectrum(f);
   const end=b.y+b.h,right=b.x+b.w,X=hz=>b.x+b.w*F(hz),Y=db=>b.y+b.h*fit(db/state.floor);
   // The width of the buttons in meter-controls.js and eq.css.
-  const room=w/k,free=bare?0:w-(room<164?96:room<312?178:room<396?236:320)*k;
+  const room=w/k-spare(),free=bare?0:w-((room<164?96:room<312?178:room<396?236:320)+spare())*k;
   const name=free<pad+44?'':free<129?'SPEC':free<336?'SPECTRUM':'SPECTRUM / dBFS';
-  const z={...s,b,end,X,Y};
-  ground(s,['freq',gridLo,gridHi,state.linear,state.tickHz,state.floor,name],()=>{
+  const z={...s,b,end,X,Y,strong:strongMode()};
+  ground(s,['freq',gridLo,gridHi,state.linear,state.tickHz,state.floor,name,strongMode()===1],()=>{
    if(name)title(s,name);
    z.xs=[];z.ys=[];let last=-Infinity;
    for(const hz of gridLines(b.w)){
@@ -52,40 +92,60 @@ const cells=(()=>{
    })
   };
   const v=traces[0].values,other=traces[1]?.values,labels=f.channel===6?['M','S']:['L','R'];
-  let j=0,o=0;
-  for(let i=1;i<v.length;i++){if(v[i]>v[j])j=i;if(other&&other[i]>other[o])o=i}
-  let second=!!other&&other[o]>v[j];if(second)j=o;
+  // Two lines have a colour each, so there the strong notes get marks.
+  const N=v.length,loud=i=>other?max(v[i],other[i]):v[i],strong=other&&strongMode()===3?2:strongMode(),{notes}=traces.memory;
+  // The loudest cell now within `reach` cells of k. A note that slides or dies away leaves the place where it was loudest.
+  const near=(k,reach)=>{const to=min(N-1,k+reach);for(let i=max(0,k-reach);i<=to;i++)if(loud(i)>loud(k))k=i;return k},top=near(traces.memory.top,round(N/120));
+  let j=top,second=!!other&&other[j]>v[j];
   const at=hover&&!audition.held&&hover.x>=b.x&&hover.x<=right&&hover.y>=b.y&&hover.y<=end;
-  if(at){j=min(v.length-1,floor((hover.x-b.x)/b.w*v.length));second=!!other&&other[j]>v[j]}
-  const db=(second?other:v)[j],hz=Hz(at?(hover.x-b.x)/b.w:(j+.5)/v.length);
+  if(at){j=min(N-1,floor((hover.x-b.x)/b.w*N));second=!!other&&other[j]>v[j]}
+  const db=(second?other:v)[j],hz=Hz(at?(hover.x-b.x)/b.w:(j+.5)/N);
   // Colour by level or by band is the listener's choice. Otherwise the look uses its own.
   z.paint=state.colorScale===1||state.colorScale&&!other?spectrumColors(c,b):null;
   z.pts=v.some(d=>d>state.floor)?line(v):null;
-  z.other=other&&other[o]>state.floor?line(other):null;
+  z.other=other?.some(d=>d>state.floor)?line(other):null;
   z.hold=state.hold&&state.mode!==2?[line(traces[0].peak),...(other?[line(traces[1].peak)]:[])]:null;
-  z.top=db>state.floor?[X(hz),Y(db)]:null;
+  // Where the mark of a note sits: at the place of the note, as high as the line is close by. Bars carry it in their middle.
+  const seat=i=>{
+   const cut=L.freq.bars&&p.cut?p.cut.length:0,q=floor(i/N*cut);let k=near(round(i),round(N/360));
+   if(cut){k=floor(N*q/cut);for(let n=k+1;n<floor(N*(q+1)/cut);n++)if(loud(n)>loud(k))k=n}
+   const u=cut?(q+.5)/cut:(i+.5)/N,on=line=>line[min(line.length-1,floor((k+.5)/N*line.length))][1];
+   return [b.x+b.w*u,z.pts?min(on(z.pts),z.other?on(z.other):end):on(z.other)]
+  };
+  const single=strong===1&&loud(top)>state.floor;z.top=single?seat(traces.memory.place):null;
   // The line as it was n frames ago, while the axis has stayed the same.
   z.before=back=>{
    const q=frames[n-back],d=q&&q.lo===f.lo&&q.hi===f.hi&&q.channel===f.channel&&(q.detail||q.s);
-   return d&&d.length===v.length?line(Float32Array.from(d,u=>u*.1)):null
+   return d&&d.length===N?line(Float32Array.from(d,u=>u*.1)):null
   };
   c.save();clipBox(c,b);
   if(state.colorScale===2)for(const edge of [60,250,4000])if(edge>gridLo&&edge<gridHi){c.setLineDash([4,4]);p.line2(X(edge),b.y,X(edge),end,p.sub,.8,.6);c.setLineDash([])}
-  L.freq.live(p,z);
+  p.cut=p.row=null;L.freq.live(p,z);
+  if(single)L.freq.sign(p,{...z,at:z.top,alone:true});
+  if(strong===3&&z.pts&&notes.length)glow(s,b,z,notes,N,seat);
+  if(strong===2&&(z.pts||z.other)){
+   // The louder, the larger, and the loudest on top.
+   traces.memory.apart=max(m?11:16,L.freq.bars&&p.cut?b.w/p.cut.length:0)/b.w*N;const most=max(...notes.map(q=>q.v));
+   for(const q of [...notes].sort((a,b)=>a.v-b.v)){
+    const [x,y]=seat(q.i),{whole}=L.freq,g=whole?1:Math.sqrt(q.u)*(.7+.3*fit((q.v-most+18)/18));if(q.u<.06||y>end-1)continue;
+    c.save();p.grain=c.getTransform().a;if(whole)c.globalAlpha=q.u;else{c.translate(x,y);c.scale(g,g);c.translate(-x,-y)}
+    L.freq.sign(p,{...z,at:[x,y],end:y+(end-y)/g});p.grain=0;c.restore()
+   }
+  }else traces.memory.apart=0;
   if(at)p.line2(hover.x,b.y,hover.x,end,p.sub,.9);
   if(bare)drawSelection(c,b,p.a,p.ink);
   if(!s.sample)audition.draw(c,b,s.W??w,s.H??h);
   c.restore();
   const ch=other?labels[+second]+' ':f.channel?specChannels[f.channel]+' ':'';
   if(bare){
-   const read=z.top?ch+nearestNote(hz,f)+peakHz(hz,f)+'  '+fl(db)+' dBFS':'—';
+   const read=db>state.floor?ch+nearestNote(hz,f)+peakHz(hz,f)+'  '+fl(db)+' dBFS':'—';
    pointerAxis=b;setText('peakFreq',read);
    const t=$('spTip');if(audition.held)t.hidden=true;else drawProbe(c,b,v,other,labels,p.a,p.hot,p.ink,p.bg,w);
    audition.open(b,t.hidden?null:[t.offsetLeft-c.canvas.offsetLeft,t.offsetTop-c.canvas.offsetTop,t.offsetWidth,t.offsetHeight]);return
   }
   if(name&&!audition.armed&&free>(m?177:220)){
    c.save();clipBox(c,{x,y,w:free,h:b.y-y});
-   note(at||z.top?ch+(!m&&free>=416?nearestNote(hz,f):'')+(at?hzRead(hz):peakHz(hz,f,true))+(free<315?'':'   '+fl(db)+' dBFS'):'—',x+free-3,y+(m?13:19),'right',p.sub,m?10.5:12.5);
+   note(at||db>state.floor?ch+(!m&&free>=416?nearestNote(hz,f):'')+(at?hzRead(hz):peakHz(hz,f,true))+(free<315?'':'   '+fl(db)+' dBFS'):'—',x+free-3,y+(m?13:19),'right',p.sub,m?10.5:12.5);
    c.restore()
   }
   let spot=null;
@@ -108,7 +168,7 @@ const cells=(()=>{
  function space(s){
   const {x,y,w,h,bare}=s,m=p.mini,c=p.c,q=fieldData(tick),now=frames[tick].t,on=q.db>=state.gate&&q.max>1e-8;
   const view=fieldView(),deep=state.depth,plane=state.scope===1,look=imager(),ring=plane||!!look.ring;
-  const all=w/k,room=all-(L.space.ring&&!plane?23:0),seat=(all>=390?188:114+all-room)*k; // a ring has one button more in its title row
+  const all=w/k-spare(),room=all-(L.space.ring&&!plane?23:0),seat=((all>=390?188:114+all-room)+spare())*k; // a ring has one button more in its title row
   // A tall cell has room for both lines below the figure. A wide one puts the correlation beside it, and its number into the title row unless the cell is low: there it would sit on MONO.
   const open=bare&&document.body.dataset.detail==='space',plain=bare&&!open;
   const tall=!m&&!plain&&h>w*1.3&&w>=190,side=!m&&!tall&&!plain&&w>=215,W=w-(side?38:0),top=plain?m?4:5:m?28:open?34:42,foot=m?20:tall?86:plain?24:38,free=h-top-foot;
@@ -245,7 +305,7 @@ const cells=(()=>{
   if(len<8||hh<4)return;
   const z={...s,x0:left,x1:right,len,span,now,top,end:top+2*hh,amp:hh*.47,lanes:[0,1].map(l=>top+hh*(l+.5))};
   ground(s,['flow',span],()=>{
-   if(!bare){title(s,'WAVEFORM');note(span+' s',x+w-(m?36:47),y+(m?13:19),'right')}
+   if(!bare){title(s,'WAVEFORM');aside(s,'WAVEFORM',span+' s',m?36:47)}
    L.flow.still(p,z);
    for(let l=0;l<2;l++)note(l?'R':'L',left-(m?6:9),z.lanes[l],'right')
   });
@@ -291,7 +351,7 @@ const cells=(()=>{
   if(b.w<8||b.h<8)return;
   const z={...s,b,span,now},look=fall?L.fall:L.gram;
   ground(s,['gram',fall,span],()=>{
-   if(!bare){title(s,fall?'WATERFALL':m&&w<168?'SPECTRO':'SPECTROGRAM');note(span+' s',x+w-(m?36:47),y+(m?13:19),'right')}
+   if(!bare){const name=fall?'WATERFALL':m&&w-spare()<168?'SPECTRO':'SPECTROGRAM';title(s,name);aside(s,name,span+' s',m?36:47)}
    look.still?.(p,z)
   });
   if(!fall){z.raster=(q,inks,cols,rows)=>editions.spectrogram(p.c,q.x,q.y,q.w,q.h,span,now,inks,cols,rows);look.live(p,z);return}
@@ -312,7 +372,7 @@ const cells=(()=>{
  // 0 dBFS at the end, −54 at the start. Half the length is the loudest 18 dB.
  const rise=db=>1-fit(-db/54)**(2/3);
  function vol(s){
-  const {x,y,w,h,bare}=s,m=p.mini,q=frames[tick].stats,bars=frames[tick].peakBars,up=bare?h>w*1.1:!bar&&h>w*1.55;
+  const {x,y,w,h,bare}=s,m=p.mini,q=frames[tick].stats,bars=frames[tick].peakBars,up=bare?h>w*1.1:!bar&&h>w*1.55,room=w-spare();
   const z={...s,up,at:rise,hot:rise(-6),marks:h<150&&up?[0,-12,-48]:[0,-3,-6,-12,-18,-24,-36,-48],tracks:[]};
   for(let l=0;l<2;l++){
    const rms=q[8+l],peak=bars[l];let hold=q[6+l];
@@ -330,13 +390,13 @@ const cells=(()=>{
   if(z.tracks[0].w<4||z.tracks[0].h<4)return;
   L.vol.layout?.(p,z);
   ground(s,['vol',up,state.level],()=>{
-   if(!bare)title(s,m&&!up&&w<190?w<155?'PK':'PEAK':'LEVELS');
+   if(!bare)title(s,m&&!up&&room<190?room<155?'PK':'PEAK':'LEVELS');
    L.vol.still(p,z)
   });
   if(!bare){
    if(up)p.text(fl(q[5])+' dBTP',x+16,y+40,13,q[5]>-1?p.hot:p.ink);
    else{
-    p.text(fl(q[5])+(w<140?'':' dBTP'),x+w-pad-28,y+(m?13:19),m?10.5:13,q[5]>-1?p.hot:p.ink,'right');
+    p.text(fl(q[5])+(room<140?'':' dBTP'),x+room-pad-28,y+(m?13:19),m?10.5:13,q[5]>-1?p.hot:p.ink,'right');
     if(!m&&w>400)note('RMS '+fl(q[8])+' / '+fl(q[9])+' dBFS',x+w*.45,y+19,'center')
    }
   }
@@ -359,7 +419,7 @@ const cells=(()=>{
   });
   ground(s,['loud',state.primary,z.goal],()=>{
    if(!s.bare)title(s,m?short[state.primary]+' · LUFS':full[state.primary]+' / LUFS');
-   if(state.showTarget&&w>=152&&!s.bare)note('T '+num(state.target,0),x+w-(m?33:44),y+(m?14:19),'right');
+   if(state.showTarget&&w-spare()>=152&&!s.bare)note('T '+num(state.target,0),x+w-spare()-(m?33:44),y+(m?14:19),'right');
    L.loud.still(p,z);
    for(const r of z.rest)note(r.name,r.x,r.y0,r.align)
   });
@@ -373,7 +433,7 @@ const cells=(()=>{
   const {x,y,w,h}=s,m=p.mini,c=p.c,t=s.sample?.info||audition.info,r=s.sample?.reading||audition.reading,tight=w<245||h<145;
   const b={x:x+(tight?9:30),y:y+(t.broad?m?39:46:m?28:38)};b.w=x+w-10-b.x;b.h=y+h-(tight?18:22)-b.y;
   if(b.h<8||b.w<20)return;
-  const end=b.y+b.h,name=()=>{if(w>=175)title(s,w<326?'TONE':'TONAL BALANCE')};
+  const end=b.y+b.h,name=()=>{const room=w-spare();if(room>=175)title(s,room<326?'TONE':'TONAL BALANCE')};
   if(t.broad){
    // The song moves the bars, never the scale: only then do the target boxes keep their place.
    const top=max(.6,Math.ceil(10*max(0,...(t.regions||[]).map(q=>q[1]))+.5)/10),Y=v=>b.y+b.h*(1-fit(v/top));
@@ -446,7 +506,7 @@ const cells=(()=>{
    return {name,i,x:b.x+b.w*(i+.5)/3,w:b.w/3*.62,v:fit(1-db/low),y:Y(db),text:fl(db),hold:Y(hold),out:false}
   });
   const z={...s,b,end,cols,ys:[0,-18,-36].map(v=>({y:Y(v),text:num(v,0)}))};
-  ground(s,['bands'],()=>{title(s,w<175?'BANDS':'LOW · MID · HIGH');L.towers.still(p,z);towerNames(z,tight)});
+  ground(s,['bands'],()=>{title(s,w-spare()<175?'BANDS':'LOW · MID · HIGH');L.towers.still(p,z);towerNames(z,tight)});
   if(now.bands){place(z);L.towers.live(p,z);captions(z)}
  }
 
@@ -456,7 +516,7 @@ const cells=(()=>{
   const Y=v=>b.y+b.h*fit((3-v)/39),inks=[p.a,p.b,p.hot],z={...s,b,end:b.y+b.h,Y,inks,goal:state.showTarget?Y(state.target):null,ys:[0,-12,-24,-36].map(Y)};
   ground(s,['history',z.goal],()=>{
    if(!s.bare)title(s,'LUFS');
-   const from=x+(m?54:66);if(!s.bare)for(let i=0;i<3;i++)p.text('MSI'[i],from+19*i,y+(m?13:19),11,inks[i]);
+   const near=w-spare()<135,from=x+(near?48:m?54:66);if(!s.bare)for(let i=0;i<3;i++)p.text('MSI'[i],from+(near?15:19)*i,y+(m?13:19),11,inks[i]);
    L.history.still(p,z);if(flat)return;
    if(s.bare)for(let i=0;i<3;i++)p.text('MSI'[i],x+w-46+17*i,y+h-7,10,inks[i]);
    for(let i=0;i<4;i++)note(num(-12*i,0),b.x-5,z.ys[i],'right',p.sub,9.5);
@@ -481,7 +541,7 @@ const cells=(()=>{
   ground(s,['scope',live],()=>{title(s,'SCOPE');L.scope.still(p,z);for(let l=0;l<2;l++)note(l?'R':'L',b.x-8,z.lanes[l],'right')});
   if(!live){p.text('—',x+w/2,y+h*.55,17,p.sub,'center');return}
   const {samples,rate}=signal,len=samples.length>>1,size=min(len,Math.round(rate*state.scopeMS/1000));
-  note(num(1000*size/rate)+' ms',x+w-(m?34:45),y+(m?13:19),'right');
+  aside(s,'SCOPE',num(1000*size/rate)+' ms',m?34:45);
   if(size<2)return;
   // Both channels start at the same latest rising zero crossing. No gain and no shift of their own.
   let start=len-size,found=false;
@@ -497,7 +557,7 @@ const cells=(()=>{
   })};
   L.vu.layout?.(p,z);
   ground(s,['vu',ref],()=>{
-   title(s,'VU');note('0 = '+num(ref,0)+' dBFS',x+w-(m?33:44),y+(m?13:19),'right');L.vu.still(p,z);if(z.own)return;
+   title(s,'VU');aside(s,'VU','0 = '+num(ref,0)+' dBFS',m?33:44);L.vu.still(p,z);if(z.own)return;
    for(const v of w<230?[-20,0,6]:z.marks)note(num(v,0),left+(right-left)*at(v),y+h-10,'center',v?p.sub:p.ink,9.5);
    for(const t of z.tracks)note(t.name,left-(m?8:11),t.y+t.h/2,'right')
   });
@@ -509,7 +569,7 @@ const cells=(()=>{
   const z={...s,big:{x:x+12,y:top,w:w-24,h:(y+h-top)*.5},b:{x:x+(m?14:20),y:top+(y+h-top)*(m?.56:.6),w:w-(m?28:40),h:(y+h-top)*.2},text:signed(v),v};
   z.at=u=>z.b.x+z.b.w*fit((u+1)/2);
   ground(s,['corr',state.band],()=>{
-   title(s,(w>=200?'CORRELATION':'CORR')+(state.band&&w>=185?' · '+bandNames[state.band]:''));L.corr.still(p,z);
+   const room=w-spare();title(s,(room>=200?'CORRELATION':'CORR')+(state.band&&room>=185?' · '+bandNames[state.band]:''));L.corr.still(p,z);
    for(const u of [-1,0,1])note(u===1?'+1':num(u,0),z.at(u),min(y+h-(m?9:12),z.b.y+z.b.h/2+(m?17:24)),'center',p.sub,10)
   });
   L.corr.live(p,z)
@@ -518,7 +578,7 @@ const cells=(()=>{
   const {x,y,w,h}=s,m=p.mini,values=frames[tick].ratios,top=y+(m?25:35),hh=(y+h-8-top)/2,pad=m?11:16;
   const z={...s,rows:['PSR','PLR'].map((name,i)=>({name,i,x:x+pad,w:w-2*pad,y:top+hh*i,h:hh,v:Number.isFinite(values?.[i])?fit(values[i]/24):null,text:fl(values?.[i])}))};
   ground(s,['dynamics'],()=>{
-   title(s,w>162?'DYNAMICS / dB':'DYN');L.dynamics.still(p,z);
+   title(s,w-spare()>162?'DYNAMICS / dB':'DYN');L.dynamics.still(p,z);
    for(const r of z.rows)note(r.name,r.x,r.y+hh*.3)
   });
   for(const r of z.rows)p.text(r.text,x+w-pad,r.y+hh*.3,min(h*.17,20),p.ink,'right','read');

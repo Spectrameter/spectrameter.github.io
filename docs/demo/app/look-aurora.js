@@ -101,8 +101,8 @@ looks[20]=(()=>{
     }
     if(z.hold){c.lineCap='butt';c.setLineDash([1,3.2]);for(const q of z.hold)p.stroke(q,p.b,2.6,.85);c.setLineDash([]);c.lineCap='round'}
     if(z.other){p.stroke(z.other,p.bg,3.6,.7);p.stroke(z.other,p.hot,1.5)}
-    if(z.top){const [x,y]=z.top,s=m?4.6:6.4,q=k=>[[x,y-s*k*1.45],[x+s*k,y],[x,y+s*k*1.45],[x-s*k,y],[x,y-s*k*1.45]];polygon(c,q(1.3),p.bg);p.stroke(q(1),p.ink,1.4);p.stroke(q(.42),p.hot,1.3)}
-   }
+   },
+   sign(p,{at:[x,y]}){const s=p.mini?4.6:6.4,q=k=>[[x,y-s*k*1.45],[x+s*k,y],[x,y+s*k*1.45],[x-s*k,y],[x,y-s*k*1.45]];polygon(p.c,q(1.3),p.bg);p.stroke(q(1),p.ink,1.4);p.stroke(q(.42),p.hot,1.3)}
   },
   space:{ring:true,rim:.1,mark:.84,
    // Half a circle is a night over a still lake: the curtain hangs with its hem on the arc, every ray upright, and lies mirrored under the horizon.

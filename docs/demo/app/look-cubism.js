@@ -114,13 +114,13 @@ design(5,(tinge,itself)=>{
       const w=x1-x0,s=[.44,.6,.36,.52,.4][j%5],piece=j%2?[[x0-w*.12,end],[x0-w*.3,q.y+H*s],[q.at,q.y],[x1+w*.12,end]]:[[x0-w*.12,end],[q.at,q.y],[x1+w*.3,q.y+H*s],[x1+w*.12,end]];
       rows[j%6].push(piece)
      }
-     rows.forEach((q,i)=>paste(p,q,stock(p,papers[i])));
+     rows.forEach((q,i)=>paste(p,q,stock(p,papers[i])));p.cut=null // the papers are no columns
     }
     if(z.hold){c.setLineDash([7,4]);for(const q of z.hold)p.stroke(q,p.ink,1.1,.65);c.setLineDash([])}
     if(pts)bold(p,pts,m?1.5:1.9,z.paint||p.ink,m?1.4:1.8);
     if(z.other)bold(p,z.other,1.6,z.paint?p.hot:p.a,1.6);
-    if(z.top)wedge(p,...z.top,m?6:8.5,0,p.hot)
-   }
+   },
+   sign(p,z){wedge(p,...z.at,p.mini?6:8.5,0,p.hot)}
   },
   space:{ring:true,rim:.13,
    half:{rim:.12,

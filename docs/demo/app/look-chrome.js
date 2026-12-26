@@ -132,8 +132,8 @@ design(2,(tinge,itself)=>{
      const q=along(pts);drawn(c,m?along(pts.filter((_,i)=>i%2<1)):q,p.bg,m?2.1:3.2);drawn(c,q,z.paint||p.ink,m?1.1:1.4)
     }
     if(z.other){p.stroke(z.other,p.bg,3.6,.8);p.stroke(z.other,p.hot,1.6)}
-    if(z.top)ball(p,...z.top,m?3.6:5.5,p.hot)
-   }
+   },
+   sign(p,{at,alone}){ball(p,...at,(p.mini?4.4:7)+(alone?1.6:0),p.hot)}
   },
   space:{ring:true,rim:.12,mark:1.16,
    half:{rim:.13,

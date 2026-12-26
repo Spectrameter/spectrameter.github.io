@@ -95,8 +95,8 @@ looks[15]=(()=>{
      p.stroke(pts,z.paint||p.ink,m?1:1.25)
     }
     if(z.other){p.stroke(z.other,p.bg,3.6,.7);p.stroke(z.other,p.hot,1.5)}
-    if(z.top)bead(p,...z.top,m?4.5:6.5,p.hot,p.ink)
-   }
+   },
+   sign(p,z){bead(p,...z.at,p.mini?4.5:6.5,p.hot,p.ink)}
   },
   space:{ring:true,rim:.09,mark:.9,
    // Half a mandala on a string of beads: large scallops over the arc, circles that pass through each other inside it.

@@ -79,6 +79,7 @@ looks[16]=(()=>{
      c.beginPath();c.moveTo(pts[0][0],end);for(let i=0;i<pts.length;i+=5){let y=pts[i][1];for(let j=max(0,i-2);j<min(pts.length,i+3);j++)if(pts[j][1]>y)y=pts[j][1];c.lineTo(pts[i][0],y)}c.lineTo(pts.at(-1)[0],end);c.closePath();c.fillStyle=p.ladder('deep',b,.76);c.fill();
      // Four currents run under the line. Each follows its outline, lower than the one above, and they cross.
      const N=cmp(round(b.w/23),20,28),q=under(p,pts,b,N),t=drift()*.55,H=i=>end-q[i][1],turns=cmp(b.w/190,1.5,4.5)*TAU/N;
+     if(z.lit)c.globalCompositeOperation='destination-out'; // a strong note lights the ground, not the currents over it
      [[.74,.32,p.a,.36],[.47,.3,p.b,.52],[.3,.26,p.a,.58],[.14,.2,p.b,.68]].forEach(([mid,wide,col,mix],k)=>{
       const up=[],low=[];
       for(let i=0;i<q.length;i++){
@@ -86,12 +87,12 @@ looks[16]=(()=>{
        up.push([q[i][0],end-min(h*.96,y+w/2)]);low.push([q[i][0],end-max(.5,y-w/2)])
       }
       c.beginPath();soft(c,up);soft(c,low.reverse(),true);c.closePath();c.fillStyle=dim(p,col,p.light?mix*.8:mix);c.fill()
-     });
+     });c.globalCompositeOperation='source-over';
      p.stroke(pts,z.paint||p.ink,m?1.15:1.45)
     }
     if(z.other){p.stroke(z.other,p.bg,3.4,.8);p.stroke(z.other,p.hot,1.6)}
-    if(z.top)eye(p,...z.top,m?5:7.5)
-   }
+   },
+   sign(p,z){eye(p,...z.at,p.mini?5:7.5)}
   },
   space:{ring:true,rim:.09,mark:.84,
    // Half a whirl is a pair: the base line rolls up at both ends like the head of an Ionic column, and the same two curls stand in the middle, small, and behind the sound, large.

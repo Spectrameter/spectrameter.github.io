@@ -52,29 +52,29 @@ const plains=(()=>{
  const kinds=Object.keys(rails),plain={};
  for(const k of ['number',...kinds.slice(0,2),'area',...kinds.slice(2),'ring','needle','layers','mono'])plain[k]={};
 
- // What every spectrum has in common: the grid, the held peaks, the second channel and the mark on the loudest place.
- const spectrum=draw=>({
+ // What every spectrum has in common: the grid, the held peaks, the second channel and the mark on a strong note.
+ const spectrum=(draw,bars)=>({
   still(p,z){const {b,end}=z;across(p,b,z.ys.map(q=>q.y),.26);for(const q of z.xs)p.line2(q.x,b.y,q.x,end,p.sub,.8,.14);p.line2(b.x,end,b.x+b.w,end,p.sub,1,.8)},
   live(p,z){
    if(z.pts)draw(p,z,z.paint||p.a);
    if(z.hold){p.c.setLineDash([3,4]);for(const q of z.hold)p.stroke(q,p.sub,1,.9);p.c.setLineDash([])}
    if(z.other){p.stroke(z.other,p.bg,3.4,.7);p.stroke(z.other,p.hot,1.7)}
-   if(z.top)p.disc(...z.top,p.mini?2:3,p.hot)
-  }
+  },
+  sign(p,z){p.disc(...z.at,p.mini?2:3,p.hot)},bars
  });
  // Whole device pixels: crisp edges, and gaps that are all as wide.
  const crisp=p=>{const m=p.c.getTransform();return v=>(round(v*m.a+m.e)-m.e)/m.a};
  const towers=(p,z,size,gap)=>{const X=crisp(p);return p.columns(z.pts,z.b,z.b.w/size).map(q=>{const x=X(q.x);return [x,q.y,max(1,X(q.x+q.w)-x-gap),z.end-q.y]})};
- plain.bars.freq=spectrum((p,z,col)=>boxes(p,towers(p,z,p.mini?5:7,1.4),col));
+ plain.bars.freq=spectrum((p,z,col)=>boxes(p,towers(p,z,p.mini?5:7,1.4),col),true);
  plain.line.freq=spectrum((p,z,col)=>p.stroke(z.pts,col,1.7));
  plain.area.freq=spectrum((p,z,col)=>{area(p,under(z.pts),z.end,col,.34);p.stroke(z.pts,col,1.5)});
  plain.layers.freq=spectrum((p,z,col)=>{for(let i=4;i>=0;i--){const pts=z.pts.map(([x,y])=>[x,z.end-(z.end-y)*(1-i*.17)]);area(p,i?pts:under(pts),z.end,col,.09);p.stroke(pts,col,i?1:1.6,1-i*.16)}});
  plain.cells.freq=spectrum((p,z,col)=>{
-  const s=p.mini?4:5,{b,end}=z;
-  boxes(p,towers(p,z,p.mini?7:9,1.6).map(([x,y,w])=>{const h=round((end-y)/s)*s;return [x,end-h,w,h]}),col);
+  const s=p.mini?4:5,{b,end}=z,rows=y=>end-round((end-y)/s)*s;
+  boxes(p,towers(p,z,p.mini?7:9,1.6).map(([x,y,w])=>[x,rows(y),w,end-rows(y)]),col);p.row=y=>end-ceil((end-y)/s-.01)*s;
   boxes(p,Array.from({length:ceil(b.h/s)},(_,i)=>[b.x,end-s*(i+1),b.w,1.3]),p.bg)
- });
- plain.dots.freq=spectrum((p,z,col)=>{const r=p.mini?1.3:1.6;dots(p,p.columns(z.pts,z.b,z.b.w/(p.mini?3.6:4.2)).map(q=>[q.mid,min(z.end-r,q.y),r]),col)});
+ },true);
+ plain.dots.freq=spectrum((p,z,col)=>{const r=p.mini?1.3:1.6;dots(p,p.columns(z.pts,z.b,z.b.w/(p.mini?3.6:4.2)).map(q=>[q.mid,min(z.end-r,q.y),r]),col)},true);
 
  // The imager: a round scale, the upper half of it, or the square on its corner of the Lissajous view.
  const scale=(p,g)=>{

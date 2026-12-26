@@ -81,12 +81,12 @@ design(11,tinge=>{
     if(z.hold){c.setLineDash(HIDDEN);for(const q of z.hold)p.stroke(q,p.sub,.9,.9);c.setLineDash([])}
     if(pts)p.stroke(pts,z.paint||p.ink,m?1.15:1.4);
     if(z.other)p.stroke(z.other,p.hot,1.3);
-    if(z.top){
-     const [x,y]=z.top,r=m?3.4:4.6,side=x>b.x+b.w-40?-1:1,X=x+side*(m?13:19);
-     lines(p,[[x,end,x,max(b.y,y-r*2.6)]],p.ink,.8,.8,CHAIN);
-     p.ring(x,y,r,p.ink,1.1);lines(p,[[x-r*2,y,X+side*4,y]],p.ink,.8);
-     if(y-b.y>10&&!audition.armed)dim(p,X,b.y+.5,X,y,p.ink,m?5:6.5) // the room left up to full scale; a filter puts its name there
-    }
+   },
+   sign(p,{at:[x,y],b,end,alone}){
+    const m=p.mini,r=m?3.4:4.6,side=x>b.x+b.w-40?-1:1,X=x+side*(m?13:19);
+    if(alone)lines(p,[[x,end,x,max(b.y,y-r*2.6)]],p.ink,.8,.8,CHAIN);
+    p.ring(x,y,r,p.ink,1.1);lines(p,[[x-r*2,y,alone?X+side*4:x+r*2,y]],p.ink,.8);
+    if(alone&&y-b.y>10&&!audition.armed)dim(p,X,b.y+.5,X,y,p.ink,m?5:6.5) // the room left up to full scale; a filter puts its name there
    }
   },
   space:{ring:false,rim:.045,mark:.78,

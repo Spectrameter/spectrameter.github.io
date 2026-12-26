@@ -25,6 +25,8 @@ const shapes=(()=>{
   }
   return l
  }
+ // The spectrum in its present shape, in the colour of the strong notes.
+ const hot=sample=>{const id=(sample?sample.shape:chosen('freq'))??lookID();return (plains[id]||glowing(id,pen.hot)).freq};
  // The shapes a part can take, the plain ones first. The skin's own is not in the list.
  const list=part=>[...Object.keys(plains),...Object.keys(looks)].filter(id=>id!=lookID()&&of(id)[keys(part)[0]]);
  function choose(part,id){
@@ -33,5 +35,5 @@ const shapes=(()=>{
   if(Object.keys(own).length)all[skin]=own;else delete all[skin];
   change('shapes',all)
  }
- return {names,part,chosen,look,list,choose,warm,cool}
+ return {names,part,chosen,look,hot,list,choose,warm,cool}
 })();
