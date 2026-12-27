@@ -48,7 +48,7 @@ header a{text-decoration:none}
 .name img{border-radius:6px}
 .more:hover,footer a:hover{text-decoration:underline}
 header .more{display:grid;align-items:center;min-height:44px}
-footer{padding:28px var(--side) 40px;text-align:center;font-size:13px;color:var(--soft)}
+footer{padding:28px var(--side) 40px;text-align:center;text-wrap:balance;font-size:13px;color:var(--soft)}
 footer a{display:inline-block;padding:9px 12px;text-decoration:none}
 footer p{margin-top:8px}
 
@@ -97,7 +97,8 @@ iframe#bar{height:clamp(112px,10.4vw,142px)}
 
 .end{padding:clamp(96px,12vw,180px) var(--side) clamp(72px,9vw,130px);text-align:center}
 .end img{border-radius:22px}
-.end h2{margin:18px 0 26px}
+.end h2{margin:18px 0 14px}
+.end .lead{margin-bottom:28px}
 .end .small{margin-top:14px}
 
 /* The other pages: one column. */
@@ -245,6 +246,7 @@ details b{color:var(--text)}
 <section class="end">
  <img src="icon.png" alt="" width="96" height="96">
  <h2>Free.</h2>
+ <p class="lead">Or <a href="https://buymeacoffee.com/spectrameter">name your price</a>.</p>
  <a class="get" href="download/?go">Download for Mac</a>
  <p class="small">macOS 14.2 or later</p>
 </section>
@@ -252,7 +254,7 @@ details b{color:var(--text)}
 <script type="module" src="site.js?10101ae2"></script>
 </main>
 <footer>
- <a href="changelog/">What’s new</a><a href="https://github.com/spectrameter/spectrameter.github.io/issues">Support</a><a href="invoice/">Invoice</a><a href="license/">License</a><a href="privacy/">Privacy</a>
+ <a href="changelog/">What’s new</a><a href="https://github.com/spectrameter/spectrameter.github.io/issues">Support</a><a href="https://buymeacoffee.com/spectrameter">Donate</a><a href="invoice/">Invoice</a><a href="license/">License</a><a href="privacy/">Privacy</a>
  <p>© 2026 Spectra</p>
 </footer>
 </body>
