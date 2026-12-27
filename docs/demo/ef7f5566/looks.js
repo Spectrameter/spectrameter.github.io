@@ -122,8 +122,7 @@ design(11,tinge=>{
     for(let i=1;i<=180;i++)if(body[i]>body[top])top=i;
     if(body[top+2]===body[top])top++; // A peak fills three directions alike: the middle one is its own.
     c.fillStyle=dial(p,g);c.fill(shape);
-    if(edge){c.setLineDash(HIDDEN);c.lineWidth=.9;c.strokeStyle=p.sub;c.stroke(p.outline(g,edge));c.setLineDash([])}
-    c.lineWidth=r>70?1.35:1;c.strokeStyle=p.ink;c.stroke(shape);
+    c.lineWidth=r>70?1.35:1;c.strokeStyle=p.ink;c.stroke(edge?p.outline(g,edge):shape);
     if(body[top]>.02){
      // The pointer reads the angle on the scale; a stroke of the compass crosses it at the measured radius.
      const u=body[top],a=(top-180)*PI/180,w=min(.3,9/(r*u));
@@ -637,8 +636,8 @@ design(2,(tinge,itself)=>{
       const t=r*(1-INNER)/(big?16:8);
       cast(p,q,w,h,(x,y,o)=>{const dx=x-r,dy=y-r,d=hypot(dx,dy)||1,v=((d-r*INNER)/t%2+2)%2-1,a=atan2(dy,dx),b=.3*sin(a*2-.5)*(1-v*v);o.d=9;o.x=v*dx/d-b*.5;o.y=v*dy/d-b*.866},{set:big?'':'pipe'})
      },'no-repeat');c.fill(path);
-     c.save();c.lineJoin='round';c.lineCap='butt';c.strokeStyle=p.light?gleam(p):shade(p);c.lineWidth=r>70?3.4:2.4;c.stroke(path);c.strokeStyle=p.light?p.ink:gleam(p);c.lineWidth=r>70?1.5:1.1;c.stroke(path);
-     if(edge){c.strokeStyle=p.ink;c.lineWidth=1;c.globalAlpha=.7;c.stroke(p.outline(g,edge,INNER))}
+     const line=edge?p.outline(g,edge,INNER):path;
+     c.save();c.lineJoin='round';c.lineCap='butt';c.strokeStyle=p.light?gleam(p):shade(p);c.lineWidth=r>70?3.4:2.4;c.stroke(line);c.strokeStyle=p.light?p.ink:gleam(p);c.lineWidth=r>70?1.5:1.1;c.stroke(line);
      c.restore();dome(p,cx,cy,r*INNER*1.12)
     },
     // Wires that end in air, and a bead for the peak of each.
@@ -670,7 +669,7 @@ design(2,(tinge,itself)=>{
      if(!(q.u>.01))continue;
      const a=(q.mid-90)*g.turn,k=INNER+(1-INNER)*q.u;c.save();c.translate(g.cx,g.cy);c.rotate(a);c.drawImage(img,-W*k/2,-g.r*k,W*k,g.r*k);c.restore()
     }
-    if(edge){c.strokeStyle=p.ink;c.lineWidth=1;c.globalAlpha=.8;c.stroke(p.outline(g,edge,INNER));c.globalAlpha=1}
+    if(edge){c.strokeStyle=p.ink;c.lineWidth=1.2;c.globalAlpha=.95;c.stroke(p.outline(g,edge,INNER));c.globalAlpha=1}
     ball(p,g.cx,g.cy,g.r*INNER*1.12)
    },
    rays(p,g,body,edge,past){
@@ -1116,8 +1115,7 @@ design(10,(tinge,itself)=>{
      const inner=.24,c=p.c,{cx,cy,r}=g,out=p.outline(g,body,inner),path=new Path2D(out);
      path.arc(cx,cy,r*inner,0,PI,true);path.closePath();
      c.fillStyle=p.sheet('pack',cx-r,cy-r,2*r,2*r,(q,w)=>pack(p,q,w/2),'no-repeat');c.fill(path);
-     c.strokeStyle=p.light?tinge('#3a2013'):p.a;c.lineWidth=r>90?1.3:1;c.stroke(out);
-     if(edge){c.strokeStyle=p.hot;c.lineWidth=1.1;c.stroke(p.outline(g,edge,inner))}
+     c.strokeStyle=edge?p.hot:p.light?tinge('#3a2013'):p.a;c.lineWidth=r>90?1.5:1.1;c.stroke(edge?p.outline(g,edge,inner):out);
      risen(p,g,clock()*.7)
     },
     // Leader tape for the level; the peak of each direction is a splice laid across it.
@@ -1161,8 +1159,7 @@ design(10,(tinge,itself)=>{
     const inner=.24,c=p.c,{cx,cy,r}=g,path=p.outline(g,body,inner);
     path.moveTo(cx+r*inner,cy);path.arc(cx,cy,r*inner,0,TAU,true);
     c.fillStyle=p.sheet('pack',cx-r,cy-r,2*r,2*r,(q,w)=>pack(p,q,w/2),'no-repeat');c.fill(path,'evenodd');
-    c.strokeStyle=p.light?tinge('#3a2013'):p.a;c.lineWidth=r>90?1.3:1;c.stroke(p.outline(g,body,inner));
-    if(edge){c.strokeStyle=p.hot;c.lineWidth=1.1;c.stroke(p.outline(g,edge,inner))}
+    c.strokeStyle=edge?p.hot:p.light?tinge('#3a2013'):p.a;c.lineWidth=r>90?1.5:1.1;c.stroke(p.outline(g,edge||body,inner));
     turned(p,p.sprite('hub',2*r*.25,2*r*.25,(q,w)=>hub(p,q,w)),cx,cy,r*.25,clock()*.7)
    },
    rays(p,g,body,edge,past){
@@ -1997,12 +1994,11 @@ design(7,(tinge,itself)=>{
     [[a,.9],[a,.7],[e,.5],[e,.3]].forEach(([d,s],i)=>{c.fillStyle=k.sea[i];c.fill(p.outline(g,d,0,s))});
     const cuts=new Path2D();for(const [d,s] of [[a,.8],[e,.6],[e,.4]])cuts.addPath(p.outline(g,d,0,s));
     c.strokeStyle=k.cut;c.lineWidth=.9;c.globalAlpha=p.light?.85:.5;c.stroke(cuts);c.globalAlpha=1;
-    c.strokeStyle=k.line;c.lineWidth=1.3;c.stroke(p.outline(g,body));
-    if(edge){c.strokeStyle=p.ink;c.lineWidth=1;c.globalAlpha=.55;c.setLineDash([5,3]);c.stroke(p.outline(g,edge));c.setLineDash([]);c.globalAlpha=1}
+    const line=p.outline(g,edge||body);c.strokeStyle=edge?p.ink:k.line;c.lineWidth=1.3;c.stroke(line);
     // The sun stands over the place the sound comes from.
     let s=0,w=0,m=0;for(let i=0;i<=180;i++){const u=body[i]**2;s+=i*u;w+=u;m+=u*(1-2*g.dirs[i][0]**2)}
     // A sound out of phase has no such place: the sun has set and only the horizon glows.
-    if(m<-.5*w){c.strokeStyle=k.sun;c.lineWidth=2;c.stroke(p.outline(g,body))}
+    if(m<-.5*w){c.strokeStyle=k.sun;c.lineWidth=2;c.stroke(line)}
     else if(w>1e-4){
      const [x,y]=g.at(s/w,1),q=max(3.4,min(8,g.r*.045)),low=min(g.cy+g.r*(g.deep?.2:.55),g.y+g.h-(g.tall?86:g.bare?p.mini?30:44:p.mini?28:38));p.disc(x,y,q+1.8,p.bg);sun(p,x,y,q);
      // and its light lies on the water below.
@@ -2581,8 +2577,7 @@ looks[6]=(()=>{
      for(let i=0;i<w*1.4;i++){const a=TAU*H(i,61),d=r*(.25+.8*H(i,62)),x=w/2+d*sin(a),y=w/2-d*cos(a),e=r*(.04+.12*H(i,63)),t=.3+.7*H(i,64);q.moveTo(x+t*cos(a),y+t*sin(a));q.lineTo(x+e*sin(a),y-e*cos(a));q.lineTo(x-t*cos(a),y-t*sin(a))}
      q.globalAlpha=.4;q.fill()
     },'no-repeat');c.fill(path);
-    c.strokeStyle=sumi(p);c.lineWidth=p.mini?.8:1.1;c.stroke(path);
-    if(edge){c.strokeStyle=p.sub;c.lineWidth=.9;c.globalAlpha=.8;c.stroke(p.outline(g,edge));c.globalAlpha=1}
+    c.strokeStyle=sumi(p);c.lineWidth=p.mini?.9:1.2;c.stroke(edge?p.outline(g,edge):path)
    },
    rays(p,g,body,edge,past){
     const c=p.c,k=g.r>110?1:2;c.lineWidth=g.r>90?1.6:1.1;
@@ -3014,8 +3009,7 @@ design(14,(tinge,itself)=>{
     c.fillStyle=p.light?far(p,1):thin(p,p.tones[1],.62);const path=painted(g,body,I);c.fill(path);
     c.fillStyle=p.light?far(p,2):thin(p,p.tones[1],.36);c.fill(painted(g,body,I,.68));
     c.fillStyle=p.light?far(p,3):far(p,3);c.fill(painted(g,body,I,.36));
-    if(edge){c.strokeStyle=p.sub;c.lineWidth=.9;c.globalAlpha=.85;c.stroke(painted(g,edge,I));c.globalAlpha=1}
-    c.strokeStyle=p.ink;c.lineWidth=p.mini?.9:1.2;c.stroke(path)
+    c.strokeStyle=p.ink;c.lineWidth=p.mini?.9:1.2;c.stroke(edge?painted(g,edge,I):path)
    },
    rays(p,g,body,edge,past){
     const c=p.c,k=g.r>110?1:2;c.lineWidth=g.r>90?1.6:1.1;
@@ -4179,7 +4173,7 @@ design(4,(tinge,itself)=>{
    live(p,z){
     const {b,end,pts}=z,m=p.mini,c=p.c,q=snap(p,z);
     if(pts){
-     const list=p.columns(pts,b,cmp(b.w/(m?13:22),8,54)),w0=list[0].w,h=q.n(m?5:cmp(w0*.62,7,12)),k=q.n(m?1.8:3),E=q.y(end),at=(i,y)=>z.lit?box[4]:hue(min(.99,(floor((E-y)/h)+.5)*h/b.h*1.12));p.row=y=>E-ceil((E-y)/h-.01)*h;
+     const list=p.columns(pts,b,cmp(b.w/(m?13:22),8,54)),w0=list[0].w,h=q.n(m?5:cmp(w0*.62,7,12)),k=q.n(m?1.8:3),E=q.y(end),at=(i,y)=>z.lit?box[4]:hue(min(z.mild?.59:.99,(floor((E-y)/h)+.5)*h/b.h*1.12));p.row=y=>E-ceil((E-y)/h-.01)*h;
      const wall=p.sheet(['wall',list.length,round(list[1]?.x),b.h].join(),b.x,E-ceil(b.h/h)*h,b.w,ceil(b.h/h)*h,(g,W,H)=>list.forEach((v,i)=>{const x=q.n(v.x-b.x),w=q.n(v.x+v.w-b.x)-x-q.one;for(let y=H-h;y>-h;y-=h)front(g,x,y,w,h-q.one,at(i,E-H+y+h/2))}),'no-repeat');
      c.beginPath();const tops=[];
      list.forEach((v,i)=>{const x=q.x(v.x),w=q.x(v.x+v.w)-x-q.one,y=q.y(v.y);if(E-y<k+1)return;c.rect(x,y+k,w,E-y-k);tops.push([x,y,w,at(i,y+k+q.one)])});
@@ -4252,8 +4246,7 @@ design(4,(tinge,itself)=>{
     film(p,'dial',s.x,s.y,n,n,s.d,px=>{for(let k=0;k<n*n;k++)if(u[k]<=body[i[k]])px[k]=rims[min(4,floor(u[k]*5))]});
     lay(p,s,false);
     const c=p.c;c.lineJoin='round';
-    const own=p.outline(g,body);c.strokeStyle=p.ink;c.lineWidth=g.r>70?1.4:1;c.stroke(own);
-    if(edge){c.globalAlpha=.6;c.lineWidth=.9;c.stroke(p.outline(g,edge));c.globalAlpha=1}
+    c.strokeStyle=p.ink;c.lineWidth=g.r>70?1.4:1;c.stroke(p.outline(g,edge||body));
    },
    rays(p,g,body,edge,past){
     // Rods pushed into the plate, one for every direction that sounds.
@@ -5197,7 +5190,7 @@ design(8,(tinge,itself)=>{
      c.fillStyle=p.sheet('lights',b.x,b.y,b.w,b.h,(g,W,H)=>{
       const h=H/max(3,round(H/(w*1.18)));
       for(let i=0;i<n;i++)for(let j=0;j*h<H;j++){
-       const x=i*w,y=j*h,u=1-(y+h/2)/H,k=i*13+j*7,soft=(u,k)=>mixRGB(pane(p,u,k,true),p.light?tinge('#ffffff'):tinge('#030a16'),p.light?.2:.2);
+       const x=i*w,y=j*h,u=1-(y+h/2)/H,k=i*13+j*7,soft=(u,k)=>mixRGB(pane(p,z.mild?min(u,.72):u,k,true),p.light?tinge('#ffffff'):tinge('#030a16'),p.light?.2:.2);
        // Every third light holds medallions, the others lozenges.
        fill(g,x,y,w+.5,h+.5,soft(u-.16,k));
        if(u<.33){g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y);cames(g,p);continue}
@@ -5718,7 +5711,7 @@ looks[12]=(()=>{
      // The outermost facets lie on the base line: what would hang below it is cut.
      c.save();c.beginPath();c.rect(g.cx-g.r*1.1,g.cy-g.r*1.1,g.r*2.2,g.r*1.1);c.clip();
      petals(p,row[1],p.halo('dial',g,.48,.1),p.halo('dial',g,.75,.1),1,.44);petals(p,row[0],p.halo('dial',g,0,.1),p.halo('dial',g,.55,.1),1,.44);c.restore();
-     if(edge){c.strokeStyle=p.ink;c.lineWidth=1.1;c.globalAlpha=.8;c.stroke(p.outline(g,edge,inner));c.globalAlpha=1}
+     if(edge){c.strokeStyle=p.ink;c.lineWidth=1.1;c.globalAlpha=.9;c.stroke(p.outline(g,edge,inner));c.globalAlpha=1}
     },
     rays(p,g,body,edge,past){
      const c=p.c,k=g.r>110?1:2;c.lineWidth=g.r>90?1.5:1.1;
@@ -5747,7 +5740,7 @@ looks[12]=(()=>{
     p.sectors(body,n).forEach((s,i)=>{if(s.u>.03)row[i%2].push([...g.at(s.mid,inner*.93),...g.at(s.mid,at(s.u)),min(w*(.4+.6*s.u),g.r*(at(s.u)-inner*.93)/2)])});
     petals(p,row[1],p.halo('dial',g,.48,.1),p.halo('dial',g,.75,.1),1,.44);
     petals(p,row[0],p.halo('dial',g,0,.1),p.halo('dial',g,.55,.1),1,.44);
-    if(edge){const c=p.c;c.strokeStyle=p.ink;c.lineWidth=.9;c.globalAlpha=.62;c.stroke(p.outline(g,edge,inner));c.globalAlpha=1}
+    if(edge){const c=p.c;c.strokeStyle=p.ink;c.lineWidth=1.1;c.globalAlpha=.9;c.stroke(p.outline(g,edge,inner));c.globalAlpha=1}
    },
    rays(p,g,body,edge,past){
     const c=p.c,k=g.r>110?1:2;c.lineWidth=g.r>90?1.5:1.1;
@@ -6167,11 +6160,8 @@ looks[20]=(()=>{
     c.lineCap='butt';c.lineWidth=r>60?1.1:.8;c.strokeStyle=p.sub;c.globalAlpha=.7;c.stroke();c.globalAlpha=1;c.lineCap='round'
    },
    live(p,g,body,edge){
-    if(edge){
-     const c=p.c,q=p.outline(g,edge);
-     c.fillStyle=rgba(p.b,p.light?.2:.26);c.fill(q);brim(p,g,edge);c.strokeStyle=p.b;c.lineWidth=1.2;c.stroke()
-    }
-    corona(p,g,body)
+    if(edge){p.c.fillStyle=rgba(p.b,p.light?.2:.26);p.c.fill(p.outline(g,edge))}
+    corona(p,g,body,edge||body)
    },
    rays(p,g,body,edge,past){
     const c=p.c,k=g.r>110?1:2;c.lineCap='butt';c.lineWidth=g.r>90?2:1.2;
@@ -6434,9 +6424,9 @@ looks[20]=(()=>{
  };
  // Where there is sound, and the outer edge of it. A steep side is left to the rays.
  function spans(live){const runs=[];for(let i=0;i<=180;i++)if(live[i]>.004){const q=runs.at(-1);q&&q[1]===i-1?q[1]=i:runs.push([i,i])}return runs}
- function brim(p,g,live,runs=spans(live)){
+ function brim(p,g,live){
   p.c.beginPath();
-  for(const [a,b] of runs){
+  for(const [a,b] of spans(live)){
    if(b-a<2&&live[a]<.1)continue;
    for(let i=a,j;i<=b;i=j+1){
     for(j=i;j<b&&abs(live[j+1]-live[j])<=.3;)j++;
@@ -6456,11 +6446,11 @@ looks[20]=(()=>{
    c.beginPath();c.moveTo(...A);c.lineTo(...B);c.lineWidth=i?max(.7,r*.009):max(1.3,r*.016);c.strokeStyle=v;c.stroke()
   }
  }
- // The curtain bent round the listener: rays from the measured outline towards the middle.
- function corona(p,g,live){
+ // The curtain bent round the listener: rays from the measured outline towards the middle, and the one bright line.
+ function corona(p,g,live,line){
   const c=p.c,at=(i,u)=>g.at(i,u),k=(i,s)=>min(1,ray(abs(i-90)).k*STEP[s]*1.12),box=g.r*1.02;
-  const runs=spans(live);if(!runs.length)return;
-  for(const s of [3,1,0]){
+  const runs=spans(live);
+  for(const s of runs.length?[3,1,0]:[]){
    c.beginPath();
    for(const [a,b] of runs){
     if(s)for(let i=a;i<=b;i++){const v=live[i]*(1-k(i,s>>1)),u=live[i]*(1-k(i,s)),d=THIN[s]/2;c.moveTo(...at(i-d,v));c.lineTo(...at(i+d,v));c.lineTo(...at(i+d,u));c.lineTo(...at(i-d,u));c.closePath()}
@@ -6475,8 +6465,8 @@ looks[20]=(()=>{
     for(let i=0;i<=180;i++){const t=(i-90)*g.turn-g.turn/2,u=veil(p,s),v=ray(abs(i-90)).shade;q.beginPath();q.moveTo(m,m);q.lineTo(m+w*sin(t),m-w*cos(t));q.lineTo(m+w*sin(t+g.turn*1.05),m-w*cos(t+g.turn*1.05));q.closePath();q.fillStyle=mix(p,glow(p,s),u+(1-u)*v*.62);q.fill()}
    },'no-repeat');c.fill()
   }
-  c.strokeStyle=p.ink;c.lineWidth=.8;c.globalAlpha=.5;c.stroke(p.outline(g,live));c.globalAlpha=1;
-  brim(p,g,live,runs);c.lineWidth=g.r>60?1.7:1.2;c.stroke()
+  c.strokeStyle=p.ink;c.lineWidth=.8;c.globalAlpha=.5;c.stroke(p.outline(g,line));c.globalAlpha=1;
+  brim(p,g,line);c.lineWidth=g.r>60?1.7:1.2;c.stroke()
  }
  // The curtain beside the number. It lights up from the left with the loudness.
  function drape(p,{big}){
@@ -7149,7 +7139,7 @@ c.globalAlpha=p.light?.18:.22;c.fillStyle=p.sub;c.fill();c.globalAlpha=1;
       c.beginPath();for(const [t,R] of list)ribbon(c,plume(g,t,g.r*INNER*.9,R,R,g.r>110?14:9),u=>R*half*(1-u)**.55*(.3+1.1*u)+.5);
       c.fillStyle=k?cool(p,g):dim(p,p.a,.4);c.fill()
      });
-     if(edge){const q=p.outline(g,edge,INNER);c.strokeStyle=p.ink;c.lineWidth=1;c.globalAlpha=.75;c.stroke(q);c.globalAlpha=1}
+     if(edge){const q=p.outline(g,edge,INNER);c.strokeStyle=p.ink;c.lineWidth=1.1;c.globalAlpha=.9;c.stroke(q);c.globalAlpha=1}
      crest(p,g.cx,g.cy,g.r*INNER)
     },
     rays(p,g,body,edge,past){
@@ -7194,7 +7184,7 @@ c.globalAlpha=p.light?.18:.22;c.fillStyle=p.sub;c.fill();c.globalAlpha=1;
      c.beginPath();for(const [t,R] of list)ribbon(c,arm(g.cx,g.cy,t,g.r*INNER*.75,R,g.r,TWIST,g.r>110?14:8),u=>R*half*(1-u)**.55*(.25+1.1*u)+.5);
      c.fillStyle=k?p.halo('cur',g,0,.1):dim(p,p.b,.12);c.fill()
     });
-    if(edge){const q=p.outline(g,edge,INNER);c.strokeStyle=p.ink;c.lineWidth=1;c.globalAlpha=.75;c.stroke(q);c.globalAlpha=1}
+    if(edge){const q=p.outline(g,edge,INNER);c.strokeStyle=p.ink;c.lineWidth=1.1;c.globalAlpha=.9;c.stroke(q);c.globalAlpha=1}
     eye(p,g.cx,g.cy,g.r*INNER*1.05,p.a)
    },
    rays(p,g,body,edge,past){

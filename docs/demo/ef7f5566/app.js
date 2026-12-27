@@ -190,8 +190,9 @@ function loudSize(){
  const lufs=state.relative?frames[tick]?.stats[2]:0;
  return lufs< -18?10**((lufs+18)/20):1
 }
+const onScale=v=>state.display===2?Math.sqrt(fit(v)):state.display?fit(v):fit(1+20*Math.log10(Math.max(v,1e-10))/36);
 function polarRadius(v){
- return loudSize()*(state.display===2?Math.sqrt(fit(v)):state.display?fit(v):fit(1+20*Math.log10(Math.max(v,1e-10))/36))
+ return loudSize()*onScale(v)
 }
 const angles=Array.from({length:181},(_,i)=>[Math.sin((i-90)*Math.PI/180),-Math.cos((i-90)*Math.PI/180)]);
 function fieldView(){
@@ -200,9 +201,8 @@ function fieldView(){
 function setFieldView(i){
  if(i===3){change('depth',!state.depth);return}
  if(![0,1,2,4,5,6,7,8].includes(i))return;
- if(i===0||i===4||i===7){state.detector=1;state.display=i===7?1:2}
+ if(i===0||i===4||i===7||i===8){state.detector=i===8?0:1;state.display=i===7?1:2}
  state.peakField=i===8;
- if(i===8)state.detector=0;
  state.fftField=i===7;
  state.styled=i===6;state.rays=i===4;state.linkDots=i===5;
  change('scope',[0,2,1,0,0,1,0,0,0][i])
@@ -254,15 +254,22 @@ function field(n){
  if(line.w>=40&&line.h>=8)cells.draw('line',line.c,0,0,line.w,line.h,{bare:true,mini:line.h<18,v:corr});
  if(w>=20&&h>=20)cells.draw('space',c,0,0,w,h,{bare:true,mini:small(w,h)})
 }
-function hueStops(){
- return skinTone().ramp
+// Where colour tells the strong notes (`mild`), their hue is left to them: a loud level keeps the last colour that is not like it.
+const mildStops=new WeakMap();
+function hueStops(mild){
+ const {ramp,hot}=skinTone();if(!mild)return ramp;
+ if(!mildStops.has(ramp)){
+  const h=lch(hot)[2],like=v=>{const [,C,k]=lch(v);return C>.05&&Math.cos(k-h)>.89};let last;
+  mildStops.set(ramp,ramp.map((v,i)=>i>2&&like(v)?last:last=v))
+ }
+ return mildStops.get(ramp)
 }
 function bandColors(){return state.light?['#7643c2','#bd6414','#128373','#3062ad']:['#b991ff','#ffac5e','#49ebac','#60bdff']}
 // The colours of the curve as a small picture stretched over the plot. WebKit turns every line
 // stroked with a gradient into a clip shape first, about eight times the work of the line itself.
 const colorSheets=new Map();
-function spectrumColors(c,b){
- const bands=state.colorScale===2,stops=bands?bandColors():hueStops(),W=bands?2048:1,H=bands?1:512;
+function spectrumColors(c,b,mild){
+ const bands=state.colorScale===2,stops=bands?bandColors():hueStops(mild),W=bands?2048:1,H=bands?1:512;
  const e=bands?[0,fit(F(60)),fit(F(250)),fit(F(4000)),1]:[(state.hotDB-60)/state.floor,state.hotDB/state.floor],key=[...stops,...e].join();
  let sheet=colorSheets.get(key);
  if(!sheet){
@@ -309,7 +316,7 @@ function syncMeters(){
  $('colorBtn').textContent=['Skin','Intensity','Band'][state.colorScale];
  $('colorBtn').setAttribute('aria-pressed',state.colorScale!==0);
  let k=state.hotDB;
- const stops=hueStops();
+ const stops=hueStops(strongMode()===3);
  setGlyph($('scaleBtn'),state.colorScale===1?num(k-60,0)+' <i style="background:linear-gradient(90deg,'+stops.join(',')+')"></i> '+num(k,0)+' dBFS':state.colorScale===2?['Sub','Low','Mid','High'].map((s,i)=>'<b style="color:'+bandColors()[i]+'">'+s+'</b>').join(' '):'Color settings ▾');
  for(let k of ['space','freq'])setGlyph($(k+'Zoom'),document.body.dataset.detail===k?shrink:expan)
 }
@@ -950,7 +957,7 @@ const frames=[],energy=[],historyRows=[],waves=[];
 let analyzer=false,irisStyle=false,themeDirty=false;
 const themeInks=new Map();
 const state={rate:0,window:0,response:1,sensitivity:2,target:-14,rmsTime:300,colorScale:1,hotDB:-18,scope:0,depth:false,trail:9,band:0,display:2,relative:true,gate:-65,detector:1,
- polarRevision:3,peakField:false,peakTrail:4,fftField:false,styled:false,rays:false,linkDots:false,half:false,mode:0,avgMS:100,peakMS:500,previousAnalysis:{},panelSizes:{},places:{},face:0,floor:-84,precise:false,hold:false,primary:0,span:4,visual:1,level:0,fx:2,
+ polarRevision:4,peakField:false,peakTrail:20,fftField:false,styled:false,rays:false,linkDots:false,half:false,mode:0,avgMS:100,peakMS:500,previousAnalysis:{},panelSizes:{},places:{},face:0,floor:-84,precise:false,hold:false,primary:0,span:4,visual:1,level:0,fx:2,
  lowerHz:20,upperHz:20000,tickHz:0,linear:false,channel:0,bands:0,fft:8192,
  scopeMS:5,vuRef:-18,waterfall:false,showTarget:false,globalDrop:-1,colors:{},shapes:{},strong:{},drop:Array(dropSlots).fill(-1)};
 const defaults=Object.keys(state);
@@ -1036,7 +1043,8 @@ function ingest(text,ratios=null,parts=null){
   const paired=profile.length===362,detector=raw[4]%3;
   const samples=paired?profile.subarray(181):profile;
   field.profiles[detector]=paired?angularMean(samples):samples;
-  if(paired)field.peaks=profile.subarray(0,181);
+  // From one degree to the next the peaks jump, and the outline would look like hair. The rays are meant to be single.
+  if(paired)field.peaks=state.rays?profile.subarray(0,181):angularMean(profile.subarray(0,181));
   const radii=field.peaks||samples;
   for(let i=0;i<radii.length;i++)field.max=Math.max(field.max,radii[i]);
  }else{
@@ -1381,13 +1389,13 @@ function save(){
 }
 function forgetTrails(){
  lastPolar=null;
- for(const f of frames){delete f.field.trace;delete f.field.envelope;delete f.field.body}
+ for(const f of frames){delete f.field.trace;delete f.field.envelope;delete f.field.body;delete f.field.line}
 }
 function change(k,v){
  if(k==='band'&&audition.band&&v!==audition.band)audition.stop();
  stopPreview();
  state[k]=v;
- if(k==='trail'||k==='peakTrail')forgetTrails();
+ if(['trail','peakTrail','display'].includes(k))forgetTrails();
  if(k==='fx')manualAt=-Infinity;
  if(['band','scope','detector','precise','fft','channel','linear','rate','window','sensitivity'].includes(k))selectField();
  save();hide();applyTheme(k==='band')
@@ -1451,7 +1459,12 @@ function migratePolar(profile,saved){
   profile.fftField=false;
   if(profile.display===1)profile.display=2
  }
- profile.polarRevision=3
+ // Since 1.75 Polar Peak is measured like the reference meter, which shows the square root and keeps its line about 20 s.
+ if((saved.polarRevision||0)<4){
+  if(profile.peakField&&profile.display===1)profile.display=2;
+  if(profile.peakTrail===4)profile.peakTrail=20
+ }
+ profile.polarRevision=4
 }
 // The buttons on the meters wait for the pointer (AfterglowView.pointer). It comes with its place while the window
 // is not in front: there WebKit itself hears nothing of the mouse, and the spectrum would not know what to read.
@@ -3694,32 +3707,23 @@ function angularMean(src){
  }
  return result
 }
-// Polar Peak uses a measured ~21 ms stereo detector. A short solid release
-// makes motion legible. A longer outline retains excursions between frames.
+// Polar Peak moves as the reference meter does. The body holds every direction the sound took
+// and fades 11 dB a second. Its size fits louder sound at once and comes back within a second. The line keeps how far the
+// body came on screen and sinks a full radius in the chosen time.
 // Gate, source restart, band change and silent frames sever the history.
 function stabilizePeak(q,prev,dt){
  const now=q.profiles[0];
  if(!now||now.length!==181)return;
- const life=state.peakTrail;
- const keep=life>0&&prev?.body&&prev.trace&&prev.tag===q.tag&&prev.db>=state.gate&&prev.max>0&&dt>=0&&dt<.25&&prev.autoLevel===state.relative;
- q.body=now.slice();q.trace=now.slice();q.autoLevel=state.relative;
- const fast=keep?Math.exp(-dt/Math.min(.155,life*.3)):0;
- let ref=q.max;
+ const keep=prev?.body&&prev.tag===q.tag&&prev.db>=state.gate&&prev.max>0&&dt>=0&&dt<.25&&prev.autoLevel===state.relative;
+ const fall=keep?Math.exp(-1.285*dt):0,ref=keep?prev.reference:0;
+ q.body=new Float32Array(181);q.line=new Float32Array(181);q.autoLevel=state.relative;
+ let top=0;
  for(let i=0;i<181;i++){
-  const hit=life>0?Math.max(now[i],q.interval[i]):now[i];
-  ref=Math.max(ref,hit);q.body[i]=hit
+  q.body[i]=Math.max(now[i],q.interval[i],keep?prev.body[i]*fall:0);top=Math.max(top,q.body[i])
  }
- // Keep relative history in its original on-screen coordinates. A level
- // change must not expand old side lobes. The outline recedes by a full
- // radius in the chosen time, without retaining an array of audio frames.
- q.reference=Math.max(ref,keep?prev.reference*Math.exp(-dt/.21):0);
- const scale=state.relative?q.reference:1;
- const ratio=keep&&state.relative?scale/Math.max(1e-8,prev.reference):1;
- const step=keep?dt/life*scale:0;
- for(let i=0;i<181;i++){
-  if(keep)q.body[i]=Math.max(q.body[i],prev.body[i]*fast*ratio);
-  q.trace[i]=Math.max(q.body[i],keep?prev.trace[i]*ratio-step:0)
- }
+ q.reference=top>ref?top:ref+(top-ref)*(1-Math.exp(-dt));
+ const gain=.985/(state.relative?q.reference:1),sink=state.peakTrail?dt/state.peakTrail:1;
+ for(let i=0;i<181;i++)q.line[i]=Math.max(onScale(q.body[i]*gain),keep?prev.line[i]-sink:0)
 }
 function stabilize(f,a){
  const q=f.field,dt=lastMotion?f.t-lastMotion.at:1;
@@ -4363,6 +4367,8 @@ const pen=(()=>{
   Object.assign(p,{a:lit,hot:lit,b:mixRGB(lit,p.bg,.3),tones:[.45,.6,.75,.9,1].map(k=>mixRGB(p.bg,lit,k)),tag:tag+',hot',past:past+'hot',heft:1.6});
   try{paint()}finally{Object.assign(p,{a,b,hot,tones,tag,past,heft:1})}
  };
+ // The spectrum under strong notes told by colour (hueStops). Another tag keeps its pictures apart.
+ p.milder=paint=>{const {tones,tag}=p;Object.assign(p,{tones:hueStops(true),tag:tag+',mild'});try{paint()}finally{Object.assign(p,{tones,tag})}};
  // No red, orange or crimson, for a drawing with rays (shapes.js).
  p.cooled=()=>{
   const main=shapes.cool({...p,ramp:p.tones}),keep=v=>shapes.warm(v)?null:v;
@@ -4454,18 +4460,21 @@ const pen=(()=>{
   p.cut=null;out[0][0]=b.x;out[out.length-1][0]=b.x+b.w;return out
  };
  // The outline of a reading for each of the 181 directions, radius 0 to 1. Empty directions stay empty.
+ // It turns at every direction and passes halfway between two, which makes a leaf of a single one.
  p.outline=(g,live,inner=0,scale=1)=>{
-  const path=new Path2D(),c=[g.cx,g.cy],at=u=>inner+(1-inner)*u*scale;
+  const path=new Path2D(),c=[g.cx,g.cy],at=u=>inner+(1-inner)*u*scale;let q=null;
+  const to=(x,y)=>{q?path.quadraticCurveTo(q[0],q[1],(q[0]+x)/2,(q[1]+y)/2):path.moveTo(x,y);q=[x,y]},rest=()=>q&&path.lineTo(...q);
   if(inner){
-   for(let i=0;i<=180;i++){const [x,y]=g.at(i,at(live[i]));i?path.lineTo(x,y):path.moveTo(x,y)}
-   if(g.ring)path.closePath();return path
+   for(let i=0;i<=180;i++)to(...g.at(i,at(live[i])));
+   rest();if(g.ring)path.closePath();return path
   }
-  let on=g.ring&&live[0]>0&&live[180]>0;path.moveTo(...on?g.at(0,at(live[0])):c); // a full ring closes on itself, not over its middle
+  let on=g.ring&&live[0]>0&&live[180]>0;if(!on)to(...c); // a full ring closes on itself, not over its middle
   for(let i=0;i<=180;i++){
-   if(!(live[i]>0)){if(on)path.lineTo(...c);on=false;continue}
-   path.lineTo(...g.at(i,at(live[i])));on=true
+   if(live[i]>0)to(...g.at(i,at(live[i])));else if(on){to(...c);rest()}
+   on=live[i]>0
   }
-  path.closePath();return path
+  if(on&&!(g.ring&&live[0]>0))to(...c);
+  rest();path.closePath();return path
  };
  // The loudest direction in each of n equal sectors: {i, u}. i is where it was measured.
  p.sectors=(live,n)=>{
@@ -4665,7 +4674,11 @@ const plains=(()=>{
  plain.area.space=imager((p,g,body,edge)=>{
   const c=p.c;if(edge){c.globalAlpha=.3;c.fillStyle=p.a;c.fill(p.outline(g,edge))}c.globalAlpha=.92;c.fillStyle=p.a;c.fill(p.outline(g,body));c.globalAlpha=1
  },wedges(36,1),{peaks(p,g,edge){const c=p.c;c.globalAlpha=.3;c.fillStyle=p.a;c.fill(p.outline(g,edge));c.globalAlpha=1}});
- plain.line.space=imager((p,g,body,edge)=>{rim(p,g,edge);const c=p.c;c.lineWidth=g.r>70?2:1.5;c.strokeStyle=p.a;c.stroke(p.outline(g,body))},pen(1,[],3),{peaks:rim,
+ // The sound as a soft body, how far it came lately as the one line.
+ plain.line.space=imager((p,g,body,edge)=>{
+  const c=p.c,now=p.outline(g,body);c.globalAlpha=.34;c.fillStyle=p.a;c.fill(now);c.globalAlpha=1;
+  c.lineWidth=g.r>70?1.8:1.4;c.strokeStyle=p.a;c.stroke(edge?p.outline(g,edge):now)
+ },pen(1,[],3),{peaks:rim,
   wire(p,g,spots,layers){
    const c=p.c;layers.forEach((q,i)=>{const now=i===layers.length-1;c.beginPath();for(let j=q.from;j<q.to;j+=2)c.lineTo(spots[j],spots[j+1]);c.globalAlpha=now?.95:q.age*.5;c.lineWidth=now?1:.7;c.strokeStyle=now?p.a:p.b;c.stroke()});c.globalAlpha=1
   }
@@ -4915,7 +4928,7 @@ const cards=(()=>{
    return {t,extra:[48000,0,0,0,0,0,0,-20,-20],stats:[-12.8,-12.1,-14+4*beat,6.2,.62,-1.2,-9+5.5*beat,-10.5+5*beat,-17+4*beat,-18.6+4*beat],peakBars:[-9+4.5*beat,-10.5+4*beat],
     oscillogram:{rate:48000,samples:Float32Array.from({length:4400},(_,j)=>{const u=(j>>1)/48000;return j&1?.55*sin(u*2*PI*190+.9)+.2*sin(u*2*PI*570):.72*sin(u*2*PI*190)+.16*sin(u*2*PI*950+.6)})},
     ratios:[9.4,13.2],bands:[-22+15*beat,-21+5*beat,-37+13*hat(t)],s:spectrum(43-i?i:0),lo:20,hi:20000,fft:16384,rate:48000,channel:0,
-    field:{db:-12,pan:-.12,corr:.62,max:1,xyMax:.75,reference:1,profiles:[body,body,body],body,peaks,trace:peaks,envelope:peaks,xy}}
+    field:{db:-12,pan:-.12,corr:.62,max:1,xyMax:.75,reference:1,profiles:[body,body,body],body,peaks,trace:peaks,envelope:peaks,line:peaks.map(Math.sqrt),xy}}
   });
   const seen=new Map(),column=t=>{const k=Math.round(since(t,2)*32);if(!seen.has(k))seen.set(k,line(t,144,1,-9));return seen.get(k)};
   const rows=Array.from({length:390},(_,i)=>{const t=NOW-(389-i)/32;return {t,s:column(t),l:-13+3*sin(t*2.1)+1.6*sin(t*5.3),short:-12.4+1.3*sin(t*.9),integrated:-13.4+.0013*i}});
@@ -5014,8 +5027,8 @@ const cells=(()=>{
     if(own)strip(...own,q.u);
     else for(let n=cut.length,u=q.from/N*n,v=q.to/N*n,k=floor(u);k<v&&k<n;k++)strip(b.x+b.w*k/n,b.x+b.w*(k+1)/n,q.u*(k===floor(q.i/N*n)?1:fit(min(v,k+1)-max(u,k))))
    }else{
-    const X=px(x),Y=y*m.d+m.f-y0,l=(X-at(q.from))*1.3+6*m.a,r=(at(q.to)-X)*1.3+6*m.a;h.fillStyle=shine;
-    h.setTransform(l,0,0,deep,X,Y);lay(-1,-1,1,2,q.u);h.setTransform(r,0,0,deep,X,Y);lay(0,-1,1,2,q.u);open(Y-deep,2*deep)
+    const X=px(x),Y=y*m.d+m.f-y0,l=(X-at(q.from))*1.3+6*m.a,r=(at(q.to)-X)*1.3+6*m.a,al=q.u*(2-q.u);h.fillStyle=shine;
+    h.setTransform(l,0,0,deep,X,Y);lay(-1,-1,1,2,al);h.setTransform(r,0,0,deep,X,Y);lay(0,-1,1,2,al);open(Y-deep,2*deep)
    }
   }
   top=max(0,floor(top));foot=min(H,Math.ceil(foot));if(foot<=top)return;
@@ -5070,7 +5083,7 @@ const cells=(()=>{
   if(at){j=min(N-1,floor((hover.x-b.x)/b.w*N));second=!!other&&other[j]>v[j]}
   const db=(second?other:v)[j],hz=Hz(at?(hover.x-b.x)/b.w:(j+.5)/N);
   // Colour by level or by band is the listener's choice. Otherwise the look uses its own.
-  z.paint=state.colorScale===1||state.colorScale&&!other?spectrumColors(c,b):null;
+  z.mild=strong===3;z.paint=state.colorScale===1||state.colorScale&&!other?spectrumColors(c,b,z.mild):null;
   z.pts=v.some(d=>d>state.floor)?line(v):null;
   z.other=other?.some(d=>d>state.floor)?line(other):null;
   z.hold=state.hold&&state.mode!==2?[line(traces[0].peak),...(other?[line(traces[1].peak)]:[])]:null;
@@ -5089,7 +5102,7 @@ const cells=(()=>{
   };
   c.save();clipBox(c,b);
   if(state.colorScale===2)for(const edge of [60,250,4000])if(edge>gridLo&&edge<gridHi){c.setLineDash([4,4]);p.line2(X(edge),b.y,X(edge),end,p.sub,.8,.6);c.setLineDash([])}
-  p.cut=p.row=null;L.freq.live(p,z);
+  p.cut=p.row=null;if(z.mild)p.milder(()=>L.freq.live(p,z));else L.freq.live(p,z);
   if(single)L.freq.sign(p,{...z,at:z.top,alone:true});
   if(strong===3&&z.pts&&notes.length)glow(s,b,z,notes,N,seat);
   if(strong===2&&(z.pts||z.other)){
@@ -5197,7 +5210,7 @@ const cells=(()=>{
   if(live?.length!==181)return;
   const gain=.985/(state.relative?max(q.reference||0,q.max,1e-8):1);
   const radii=d=>d&&Float32Array.from(d,u=>polarRadius(u*gain));
-  const body=radii(live),edge=past&&v!==4?null:v===8?state.peakTrail?radii(q.trace):null:v===4?radii(q.peaks||data):radii(state.trail&&q.trace||q.peaks);
+  const body=radii(live),size=loudSize(),edge=past&&v!==4?null:v===8?state.peakTrail&&q.line?q.line.map(u=>u*size):null:v===4?radii(q.peaks||data):radii(state.trail&&q.trace||q.peaks);
   if(v===4)g.look.rays(p,g,body,edge,state.trail?radii(q.envelope):null);
   else g.look.live(p,g,body,edge)
  }
@@ -5697,8 +5710,7 @@ looks[17]=(()=>{
      }
     }
     sizes.forEach((q,k)=>q.length&&dots(p,q,k===2?p.tone(.72):p.a,.9));
-    if(edge)dotted(p,p.outline(g,edge,INNER),p.sub,1.3,3.6);
-    c.lineWidth=r>70?1.2:.9;c.strokeStyle=p.ink;c.stroke(p.outline(g,body,INNER));
+    c.lineWidth=r>70?1.2:.9;c.strokeStyle=p.ink;c.stroke(p.outline(g,edge||body,INNER));
     if(body[top]>.02){const [x,y]=g.at(top,INNER+(1-INNER)*body[top]);p.disc(x,y,r>70?4.2:3,p.hot)}
    },
    rays(p,g,body,edge,past){
@@ -7212,7 +7224,7 @@ const controls=(()=>{
   const note=document.createElement('p');note.textContent='Polar Peak fills the short-window stereo peaks and outlines recent directions. The center represents mono; the diagonals represent L and R. In Polar Level RMS mode, the filled area shows the average level and the lines show peaks by direction. Signals beyond the diagonals may cancel when summed to mono. Auto size fills the circle from −18 LUFS and draws quieter sound proportionally smaller.';field.append(note);
   const tailNote=document.createElement('p');tailNote.textContent='Traces linger after each sound. Try a short transient or a moving stereo source.';shape.append(tailNote);
   relevant(select(shape,'Trail','trail',[[0,'Off'],[9,'150 ms'],[24,'400 ms']]),()=>fieldView()!==8);
-  relevant(select(shape,'Trail','peakTrail',[[0,'Off'],[.4,'400 ms'],[1.5,'1.5 s'],[4,'4 s'],[6,'6 s']]),()=>fieldView()===8);
+  relevant(select(shape,'Trail','peakTrail',[[0,'Off'],[.4,'400 ms'],[1.5,'1.5 s'],[4,'4 s'],[6,'6 s'],[20,'20 s']]),()=>fieldView()===8);
   select(shape,'Display threshold','gate',[-160,-80,-65,-55,-45].map(v=>[v,v===-160?'Off':v+' dBFS RMS']));
 
   $('specEdit').before(quick('fastToggle'));
