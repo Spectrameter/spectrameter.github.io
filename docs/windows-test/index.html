@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spectra for Windows, test version</title>
-<meta name="description" content="A first test version of Spectra for Windows 10 and 11, with the steps to start it.">
+<meta name="description" content="A test version of Spectra for Windows 10 and 11, with the steps to start it.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Spectra for Windows, test version">
-<meta property="og:description" content="A first test version of Spectra for Windows 10 and 11, with the steps to start it.">
+<meta property="og:description" content="A test version of Spectra for Windows 10 and 11, with the steps to start it.">
 <meta property="og:url" content="https://spectrameter.github.io/windows-test/">
 <meta property="og:image" content="https://spectrameter.github.io/windows-test/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -114,7 +114,7 @@ main:not(.home main){min-height:62vh;padding-bottom:clamp(56px,7vw,100px)}
 .top .get{margin:28px 0 12px}
 main>details,.text,.log{width:min(680px,100% - 2*var(--side));margin:0 auto}
 .top+details,.text,.log{margin-top:clamp(40px,4.6vw,64px)}
-.download #install{width:min(1000px,100% - 2*var(--side));margin:clamp(56px,6.4vw,96px) auto clamp(40px,4.6vw,64px)}
+.download :is(#install,#live){width:min(1000px,100% - 2*var(--side));margin:clamp(56px,6.4vw,96px) auto clamp(40px,4.6vw,64px)}
 .download h2{text-align:center}
 .download header .get{display:none} /* the page has the button itself */
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:28px;padding:0;list-style:none;counter-reset:n}
@@ -220,10 +220,10 @@ details b{color:var(--text)}
 <main id="main">
 <section class="top">
  <h1>Spectra for Windows</h1>
- <p class="lead">A first test version. Thank you for trying it.</p>
+ <p class="lead">A test version. Thank you for trying it.</p>
  <p class="lead touch">Open this page on your PC.</p>
  <a class="get" href="https://github.com/spectrameter/.github/releases/download/windows-test/Spectra.exe">Download for Windows</a>
- <p class="small">Free. 3.7 MB. Windows 10 or 11, Intel, AMD and Arm.<br>So far tested only on virtual computers, not yet on a real PC or on Windows 10.</p>
+ <p class="small">Free. 3.7 MB. Windows 10 or 11, Intel, AMD and Arm.<br>Tested so far only on virtual computers. Not yet on Windows 10 or in Ableton Live itself.<br>Have an older Spectra? Close and delete it first.</p>
 </section>
 
 <section id="install">
@@ -231,30 +231,41 @@ details b{color:var(--text)}
  <ol class="three">
   <li class="step"><div class="desk"><svg viewBox="0 0 160 100" aria-hidden="true"><rect class="w" x="26" y="18" width="108" height="64" rx="2.4"/><path class="l" d="M26 24h108"/><rect class="sel" x="57" y="32" width="46" height="42" rx="2.4"/><image href="../icon.png" x="67" y="37" width="26" height="26"/><text x="80" y="70.5" class="mid">Spectra.exe</text></svg></div><h3>Open Spectra.exe</h3><p>There is nothing to install. If the browser asks, click Keep.</p></li>
   <li class="step"><div class="desk"><svg viewBox="0 0 160 100" aria-hidden="true"><rect class="w" x="26" y="14" width="108" height="72" rx="2.4"/><text x="35" y="27">Windows protected your PC</text><rect class="k" x="35" y="34" width="86" height="2" rx="1"/><rect class="k" x="35" y="40" width="66" height="2" rx="1"/><text x="35" y="52" text-decoration="underline">More info</text><rect class="a" x="56" y="69" width="42" height="11" rx="3"/><text x="77" y="76.6" class="on mid">Run anyway</text><rect class="sel" x="100" y="69" width="27" height="11" rx="3"/></svg></div><h3>Allow it once</h3><p>Spectra is not signed, so Windows blocks the first start. Click More info, then Run anyway.</p></li>
-  <li class="step"><div class="desk"><svg viewBox="0 0 160 100" aria-hidden="true"><rect class="w" x="14" y="10" width="132" height="80" rx="2.4"/><path class="a" d="M14 35V12.4a2.4 2.4 0 0 1 2.4-2.4h127.2a2.4 2.4 0 0 1 2.4 2.4V35z"/><g class="arrow" style="color:#fff;stroke-width:1"><circle cx="31" cy="22.5" r="7"/><path d="M48 28.5c3-9 6-12 9-10s3 5 6 5 4-4 6-3 3 5 6 8M86 28a8 8 0 0 1 16 0zM113 21.5v2M116.5 18.5v8M120 16v13M123.5 19v7M127 20.5v4M130.5 17v11M134 21v3"/></g><path class="l" d="M38 90V47.4a2.4 2.4 0 0 1 2.4-2.4h79.200a2.4 2.4 0 0 1 2.4 2.4V90M38 51h84"/><rect class="k" x="46" y="59" width="40" height="2" rx="1"/><rect class="k" x="46" y="66" width="62" height="2" rx="1"/><rect class="k" x="46" y="73" width="28" height="2" rx="1"/></svg></div><h3>Play something</h3><p>Spectra measures everything your PC plays, except sound through ASIO. Click Pin bar to keep it at the top of the screen.</p></li>
+  <li class="step"><div class="desk"><svg viewBox="0 0 160 100" aria-hidden="true"><rect class="w" x="14" y="10" width="132" height="80" rx="2.4"/><path class="a" d="M14 35V12.4a2.4 2.4 0 0 1 2.4-2.4h127.2a2.4 2.4 0 0 1 2.4 2.4V35z"/><g class="arrow" style="color:#fff;stroke-width:1"><circle cx="31" cy="22.5" r="7"/><path d="M48 28.5c3-9 6-12 9-10s3 5 6 5 4-4 6-3 3 5 6 8M86 28a8 8 0 0 1 16 0zM113 21.5v2M116.5 18.5v8M120 16v13M123.5 19v7M127 20.5v4M130.5 17v11M134 21v3"/></g><path class="l" d="M38 90V47.4a2.4 2.4 0 0 1 2.4-2.4h79.200a2.4 2.4 0 0 1 2.4 2.4V90M38 51h84"/><rect class="k" x="46" y="59" width="40" height="2" rx="1"/><rect class="k" x="46" y="66" width="62" height="2" rx="1"/><rect class="k" x="46" y="73" width="28" height="2" rx="1"/></svg></div><h3>Play something</h3><p>Spectra measures everything Windows plays. Click Pin bar to keep it at the top of the screen.</p></li>
  </ol>
+</section>
+
+<section id="live">
+ <h2>With Ableton Live</h2>
+ <ol class="three">
+  <li class="step"><div class="desk"><svg viewBox="0 0 160 100" aria-hidden="true"><rect class="a" x="20" y="12" width="120" height="76" rx="2.4"/><rect x="58" y="17" width="44" height="10" rx="3" fill="#48484a"/><text x="80" y="24.2" class="on mid">Speakers</text><rect x="28" y="42" width="104" height="39" rx="3" fill="#3a3a3c"/><text x="35" y="53" fill="#fff">Input</text><rect x="35" y="67" width="26" height="2" rx="1" fill="#8e8e93"/><rect x="69" y="61.5" width="56" height="13" rx="3" fill="#72e1ca"/><text x="97" y="70.1" class="mid">Install Plug-in…</text></svg></div><h3>Install the plug-in</h3><p>Close Live. Click the name of the sound at the top of Spectra, then Install Plug-in. Windows asks for permission.</p></li>
+  <li class="step"><div class="desk"><svg viewBox="0 0 160 100" aria-hidden="true"><rect class="w" x="14" y="12" width="132" height="76" rx="2.4"/><path class="l" d="M60 12v76M110 12v76"/><text x="21" y="25" fill="#8e8e93">Plug-Ins</text><rect class="sel" x="18" y="31" width="38" height="11" rx="2"/><text x="23" y="38.700">Spectra</text><rect class="k" x="23" y="49" width="26" height="2" rx="1"/><rect class="k" x="23" y="56" width="20" height="2" rx="1"/><rect class="k" x="23" y="63" width="24" height="2" rx="1"/><path class="arrow" d="M65 36.500h38m-5-5 5 5-5 5"/><text x="128" y="25" class="mid">Main</text><rect x="114" y="31" width="28" height="11" rx="2" fill="none" stroke="#8e8e93" stroke-width=".7" stroke-dasharray="2 1.600"/><rect class="k" x="126.500" y="49" width="3" height="32" rx="1.500"/><rect class="h" x="123" y="58" width="10" height="4" rx="1"/></svg></div><h3>Put it on the Main track</h3><p>Open Live. Drag Spectra from Plug-Ins onto the Main track. In Live 11 it is called Master.</p></li>
+  <li class="step"><div class="desk"><svg viewBox="0 0 160 100" aria-hidden="true"><path class="w" d="M14 36h132v49.600a2.400 2.400 0 0 1-2.400 2.400H16.400a2.400 2.400 0 0 1-2.400-2.400z"/><path class="a" d="M14 37V14.400a2.400 2.400 0 0 1 2.400-2.400h127.200a2.400 2.400 0 0 1 2.400 2.400V37z"/><g class="arrow" transform="translate(0 2)" style="color:#fff;stroke-width:1"><circle cx="31" cy="22.5" r="7"/><path d="M48 28.5c3-9 6-12 9-10s3 5 6 5 4-4 6-3 3 5 6 8M86 28a8 8 0 0 1 16 0zM113 21.5v2M116.5 18.5v8M120 16v13M123.5 19v7M127 20.5v4M130.5 17v11M134 21v3"/></g><path class="a" d="M75 54.500v15l12-7.500z"/></svg></div><h3>Press play</h3><p>Spectra shows what Live plays, through ASIO as well. The sound itself stays as it is.</p></li>
+ </ol>
+ <p class="small" style="margin-top:28px;text-align:center">Spectra is only a bar? Right-click it, then click Select input and Install Plug-in.</p>
+ <p class="small" style="margin-top:10px;text-align:center">Live does not list Spectra? In Live, open Settings &gt; Plug-Ins (Preferences in Live 11), turn on Use VST3 Plug-In System Folders and click Rescan.</p>
 </section>
 
 <section id="tell">
  <h2>Then say how it went</h2>
- <p>Tell the person who sent you this page. Did it open? Do the meters follow the music? Does anything stutter, look wrong or sound wrong? A screenshot helps.</p>
+ <p>Tell the person who sent you this page. Did it open? Do the meters follow the music, also in Live? Does anything stutter, look wrong or sound wrong? A screenshot helps.</p>
  <p>If Windows shows no Run anyway button, Smart App Control is on and Spectra cannot run on that PC. That is worth telling too.</p>
 </section>
 
 <details class="more"><summary>File details</summary>
  <table class="rows">
-  <tr><th scope="row">Version</th><td>1.75.1</td></tr>
-  <tr><th scope="row">Made</th><td>December 28, 2026</td></tr>
-  <tr><th scope="row">SHA-256</th><td><code>6a166a68d3c296d2ea4b6904d268d136ba874078e8f7af30dca68f326df4bf7e</code></td></tr>
+  <tr><th scope="row">Version</th><td>1.75.2</td></tr>
+  <tr><th scope="row">Made</th><td>January 1, 2027</td></tr>
+  <tr><th scope="row">SHA-256</th><td><code>1515d81c2b49d15aa79b74feb3029a09fd01e597bc5d1abdb227ffa0cb37c91a</code></td></tr>
   <tr><th scope="row">Privacy</th><td>Spectra saves only its settings, on your PC, and never the sound. It asks this site for updates.</td></tr>
-  <tr><th scope="row">Remove</th><td>Close Spectra, then delete Spectra.exe and the folder <code>%LOCALAPPDATA%\Spectra</code>. A few settings stay in the registry, under <code>HKEY_CURRENT_USER\Software\Spectra</code>.</td></tr>
+  <tr><th scope="row">Remove</th><td>If you installed the plug-in, first click Remove Plug-in, next to where you installed it. Then close Spectra and delete Spectra.exe and the folder <code>%LOCALAPPDATA%\Spectra</code>. A few settings stay in the registry, under <code>HKEY_CURRENT_USER\Software\Spectra</code>.</td></tr>
  </table>
  <p class="small">To compare the file with this checksum, type <code>Get-FileHash $HOME\Downloads\Spectra.exe</code> in PowerShell.</p>
 </details>
 </main>
 <footer>
  <a href="../changelog/">What’s new</a><a href="https://github.com/spectrameter/spectrameter.github.io/issues">Support</a><a href="https://buymeacoffee.com/spectrameter">Donate</a><a href="../invoice/">Invoice</a><a href="../license/">License</a><a href="../privacy/">Privacy</a>
- <p>© 2026 Spectra</p>
+ <p>© 2027 Spectra</p>
 </footer>
 </body>
 </html>
